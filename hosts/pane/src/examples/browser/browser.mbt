@@ -93,6 +93,7 @@ fn ui(root : @ctx.Ui) -> Unit {
 /// The loop belongs to the browser: `requestAnimationFrame` calls in, the
 /// library builds the interface and gives back a list of shapes, and this plays
 /// them onto the canvas. Nothing in the library is asynchronous.
+#export_name("start")
 pub fn start() -> Unit {
   let canvas : @canvas.Canvas = @canvas.Canvas::new()
   let context = @ctx.Ctx::new(canvas)
@@ -114,6 +115,7 @@ pub fn start() -> Unit {
 ///
 /// Only the backend changes: the frame, the widgets and the state are the same
 /// code, which is the point of keeping a frame a list of shapes.
+#export_name("start_html")
 pub fn start_html() -> Unit {
   let page : @html.Html = @html.Html::new()
   let context = @ctx.Ctx::new(page)

@@ -19,10 +19,7 @@ import {
 supported_targets = "js"
 
 options(
-  link: {
-    "js": {
-      "exports": [ "start", "start_html", "start_view", "start_view_html" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )
+
+pkgtype(kind: "foreign_library")

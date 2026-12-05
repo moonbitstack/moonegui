@@ -198,6 +198,7 @@ fn draw(
 
 ///|
 /// The tree, drawn on a canvas.
+#export_name("start_view")
 pub fn start_view() -> Unit {
   let canvas : @canvas.Canvas = @canvas.Canvas::new()
   let context = @ctx.Ctx::new(canvas)
@@ -216,6 +217,7 @@ pub fn start_view() -> Unit {
 
 ///|
 /// The same tree, drawn as elements in the document.
+#export_name("start_view_html")
 pub fn start_view_html() -> Unit {
   let page : @html.Html = @html.Html::new()
   let context = @ctx.Ctx::new(page)
