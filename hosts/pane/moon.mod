@@ -40,7 +40,7 @@ description = "The browser host for moonegui: one frame painted on a canvas or b
 preferred_target = "js"
 
 import {
-  "moonbitstack/moonegui@0.2.2",
+  "moonbitstack/moonegui@0.2.3",
 }
 
 source = "src"
