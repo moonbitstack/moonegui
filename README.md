@@ -112,10 +112,10 @@ it — a frame can be drawn, recorded, and read back as text without a screen.
 | `view` | The tree: what a node is, how big it is, and the interpreter that draws a tree and remembers what it produced |
 | `back` | The backend contract: three ways to measure, nine to draw, and a recorder that writes them down |
 
-The browser is a module of its own, [moonpane](hosts/pane/README.md), because the
-two backends that draw into a page are the only part of the library that cannot
-run anywhere else. It answers the same twelve functions and publishes under its
-own name, with its own release tag.
+The browser host is a standalone repository, [moonpane](https://github.com/moonbitstack/moonpane),
+because the two backends that draw into a page are the only part of the library
+that cannot run anywhere else. It answers the same twelve functions and
+publishes under its own name.
 
 | Package | What it does |
 |:--|:--|
@@ -180,15 +180,8 @@ canvas.clear(context.style().background)
 @back.play(out.shapes, canvas)
 ```
 
-`hosts/pane/src/examples/browser` is that program with every widget in it,
-written both ways. To run it from the repository root:
-
-```bash
-moon build --target js
-python -m http.server 8741
-# http://127.0.0.1:8741/hosts/pane/src/examples/browser/index.html
-# ?html for elements instead of a canvas, ?view for the tree, ?view&html for both
-```
+For the live browser demonstration with every widget written both ways, see the
+[moonpane](https://github.com/moonbitstack/moonpane) repository (`src/examples/browser`).
 
 ## Widgets
 

@@ -1,59 +1,16 @@
 name: Release
 
-# A version tag publishes one module to mooncakes under the moonbitstack account. Publishing is
-# opt-in: the publish job runs only while the organization (or repository) variable
-# MOONCAKES_PUBLISH is 'true', so a tag with the switch off only runs the tests.
-#
-# This repository holds two modules, and the tag says which one it publishes: `v*` is the core,
-# `moonpane-v*` is the browser host in hosts/pane.
 on:
   push:
-    tags: ["v*", "moonpane-v*"]
+    tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      module:
-        description: module to publish
-        required: true
-        type: choice
-        options: [moonegui, moonpane]
 
 permissions:
   contents: read
 
 jobs:
-  resolve:
-    runs-on: ubuntu-26.04
-    outputs:
-      dir: ${{ steps.pick.outputs.dir }}
-      target: ${{ steps.pick.outputs.target }}
-    steps:
-      - id: pick
-        env:
-          MODULE: ${{ inputs.module }}
-        run: |
-          if [ -n "$MODULE" ]; then
-            name="$MODULE"
-          else
-            case "$GITHUB_REF_NAME" in
-              moonpane-v*) name=moonpane ;;
-              v*) name=moonegui ;;
-              *) echo "::error::tag $GITHUB_REF_NAME names no module"; exit 1 ;;
-            esac
-          fi
-          case "$name" in
-            moonegui) dir=.; target=all ;;
-            moonpane) dir=hosts/pane; target=js ;;
-            *) echo "::error::unknown module $name"; exit 1 ;;
-          esac
-          echo "dir=$dir" >> "$GITHUB_OUTPUT"
-          echo "target=$target" >> "$GITHUB_OUTPUT"
-
   test:
-    needs: resolve
     runs-on: ubuntu-26.04
-    defaults:
-      run:
-        working-directory: ${{ needs.resolve.outputs.dir }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,22 +19,19 @@ jobs:
       - name: install moonbit
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
 
       - name: test
         run: |
           moon update
-          moon check --target ${{ needs.resolve.outputs.target }} --deny-warn
-          moon test --target ${{ needs.resolve.outputs.target }}
+          moon check --target all --deny-warn
+          moon test --target all
 
   publish:
-    needs: [resolve, test]
+    needs: test
     if: vars.MOONCAKES_PUBLISH == 'true'
     runs-on: ubuntu-26.04
     environment: mooncakes
-    defaults:
-      run:
-        working-directory: ${{ needs.resolve.outputs.dir }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -86,7 +40,7 @@ jobs:
       - name: install moonbit
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
 
       - name: check tag and namespace
         run: |
@@ -98,62 +52,9 @@ jobs:
 
       - name: publish
         env:
-          CREDENTIALS: ${{ secrets.MOONCAKES_CREDENTIALS }}
+          MOONCAKES_TOKEN: ${{ secrets.MOONCAKES_CREDENTIALS }}
         run: |
-          if [ -z "$CREDENTIALS" ]; then echo "::error::MOONCAKES_CREDENTIALS is not available"; exit 1; fi
-          trap 'rm -f ~/.moon/credentials.json' EXIT
-          printf '%s' "$CREDENTIALS" > ~/.moon/credentials.json
-          # A module inside a workspace publishes from a copy outside it: the core is then
-          # resolved from mooncakes, as it will be for everyone who installs this one.
-          if [ "$PWD" != "$GITHUB_WORKSPACE" ]; then
-            cp -r . "$RUNNER_TEMP/module"
-            cd "$RUNNER_TEMP/module"
-          fi
-          moon update
+          mkdir -p "$HOME/.moon"
+          printf '{"token":"%s"}\n' "$MOONCAKES_TOKEN" > "$HOME/.moon/credentials.json"
+          chmod 600 "$HOME/.moon/credentials.json"
           moon publish
-
-      # Tell the organisation site a new version exists, so the catalogue it
-      # publishes stops needing an edit per release. Without the token the step
-      # says so and the site's half-monthly run picks the version up instead.
-      - name: tell the site
-        env:
-          TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
-        run: |
-          if [ -z "$TOKEN" ]; then echo "no SITE_DISPATCH_TOKEN — the site will catch up on its own"; exit 0; fi
-          curl -fsS -X POST \
-            -H "Authorization: Bearer $TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/moonbitstack/moonbitstack.github.io/dispatches \
-            -d '{"event_type":"released"}'
-
-  # The skill ships with the module, at the module's version: a reader's agent
-  # reads it to decide whether this library is the one it wants. One skill
-  # describes the core, and takes the core's version, so only its tag publishes
-  # it — the host's tag would publish the same words at a different number.
-  skills:
-    needs: publish
-    if: vars.MOONCAKES_PUBLISH == 'true' && startsWith(github.ref_name, 'v')
-    runs-on: ubuntu-26.04
-    environment: mooncakes
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: install moonbit
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-
-      - name: publish the skills, at the module's version
-        env:
-          CREDENTIALS: ${{ secrets.MOONCAKES_CREDENTIALS }}
-        run: |
-          version="$(sed -n 's/^version = "\(.*\)"/\1/p' moon.mod)"
-          trap 'rm -f ~/.moon/credentials.json' EXIT
-          printf '%s' "$CREDENTIALS" > ~/.moon/credentials.json
-          moon update
-          for dir in docs/skills/*/; do
-            [ -f "$dir/SKILL.md" ] || continue
-            moonx moonbit-community/skills --moon-home "$HOME/.moon" publish "$dir" --version "$version"
-          done
