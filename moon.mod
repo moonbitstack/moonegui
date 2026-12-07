@@ -37,3 +37,9 @@ keywords = [
 description = "Immediate-mode graphical interfaces for MoonBit."
 
 source = "src"
+
+import {
+  "moonbitstack/moonsurf@0.0.2",
+  "moonbitstack/moonrgba@0.2.2",
+  "moonbitstack/moonmath@0.3.0",
+}

@@ -1,0 +1,95 @@
+// Copyright 2026 Leo Cheng
+// SPDX-License-Identifier: Apache-2.0
+
+///|
+test "color and input round-trip between moonegui and moonsurf" {
+  let rgba = @moonrgba.Color::rgb(37, 99, 235)
+  let c = @surf.rgba_to_color(rgba)
+  assert_eq(c, @paint.Color::rgb(37, 99, 235))
+  let back = @surf.color_to_rgba(c)
+  assert_eq(back.rgb8(), (37, 99, 235))
+  let raw = @spec.RawInput::new(@spec.Viewport::new(400.0, 300.0), events=[
+    @spec.Event::Pointer(
+      kind=@spec.PointerKind::Down,
+      x=12.0,
+      y=24.0,
+      button=Some(@spec.PointerButton::Primary),
+      mods=@spec.Modifiers::none(),
+    ),
+    @spec.Event::Text("hi"),
+  ])
+  let mapped = @surf.from_moonsurf_input(raw)
+  assert_eq(mapped.events.length(), 2)
+}
+
+///|
+test "EguiApp implements moonsurf spec.App" {
+  let app = @surf.EguiApp::new(
+    fn(ui) { @widget.button(ui, "Save") |> ignore },
+    title=Some("Settings"),
+  )
+  let vp = @spec.Viewport::new(320.0, 200.0)
+  let frame = @spec.App::step(app, @spec.RawInput::new(vp))
+  assert_eq(frame.title, Some("Settings"))
+  assert_true(frame.draw.length() > 0)
+}
+
+///|
+test "EguiEngine drives moonsurf ui Runtime with unified events, theme, and 3D pass" {
+  let hits : Array[String] = []
+  let keymap = @ui.KeyMap::new().bind(
+    @ui.Shortcut::new(
+      @spec.Key::Char('s'),
+      mods=@spec.Modifiers::new(ctrl=true),
+    ),
+    "save",
+  )
+  let runtime = @ui.Runtime::new(
+    0,
+    fn(model, msg : String) {
+      hits.push(msg)
+      if msg == "inc" {
+        model + 1
+      } else {
+        model
+      }
+    },
+    fn(model) {
+      @ui.col("root", [
+        @ui.heading("hdr", "Count \{model}"),
+        @ui.button("btn", "Add").on_click_msg("inc"),
+        @ui.checkbox("chk", "Enable").on_toggle(fn(_) { "toggled" }),
+        @ui.slot3d("vp3d", scene_tag="main"),
+      ]).on_capture(@ui.EventKind::Click, fn(ctx, _) {
+        ctx.stop_propagation()
+        None
+      })
+    },
+    engine=@surf.EguiEngine::new(),
+    keymap~,
+    theme=@ui.Theme::default(
+      mode=@spec.ThemeMode::Scheduled(light_hour=7, dark_hour=19),
+    ),
+  )
+  runtime.set_clock_hour(22)
+  let vp = @spec.Viewport::new(400.0, 320.0)
+  let frame1 = @spec.App::step(runtime, @spec.RawInput::new(vp))
+  assert_true(frame1.draw.length() > 0)
+  assert_eq(frame1.semantic.length(), 1)
+  assert_eq(frame1.passes_3d.length(), 1)
+
+  // Ctrl+S shortcut fires even before pointer click.
+  @spec.App::step(
+    runtime,
+    @spec.RawInput::new(vp, events=[
+      @spec.Event::KeyDown(
+        key=@spec.Key::Char('s'),
+        mods=@spec.Modifiers::new(ctrl=true),
+        repeat=false,
+      ),
+    ]),
+  )
+  |> ignore
+  assert_eq(hits.length(), 1)
+  assert_eq(hits[0], "save")
+}

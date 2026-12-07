@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonegui/surf"
+
+import {
+  "moonbitstack/moonegui/back",
+  "moonbitstack/moonegui/ctx",
+  "moonbitstack/moonegui/input",
+  "moonbitstack/moonegui/paint",
+  "moonbitstack/moonrgba",
+  "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonsurf/ui",
+}
+
+// Values
+pub fn color_to_rgba(@paint.Color) -> @moonrgba.Color
+
+pub fn from_moonsurf_event(@spec.Event) -> @input.Event?
+
+pub fn from_moonsurf_input(@spec.RawInput) -> @input.Raw
+
+pub fn output_to_frame(@ctx.Output, @spec.Viewport, background? : @moonrgba.Color, cursor? : @spec.Cursor, title? : String?, semantic? : Array[@spec.SemanticNode], passes_3d? : Array[@spec.Pass3D]) -> @spec.Frame
+
+pub fn rgba_to_color(@moonrgba.Color) -> @paint.Color
+
+pub fn shapes_to_draw_cmds(Array[@paint.Clipped]) -> Array[@spec.DrawCmd]
+
+pub fn style_from_palette(@ui.Palette) -> @ctx.Style
+
+pub fn style_from_theme(@ui.Theme, system_dark? : Bool, hour? : Int32) -> @ctx.Style
+
+// Errors
+
+// Types and methods
+pub struct EguiApp {
+  ctx : @ctx.Ctx
+  title : String?
+  draw : (@ctx.Ui) -> Unit
+}
+pub fn EguiApp::new((@ctx.Ui) -> Unit, back? : &@back.Backend, style? : @ctx.Style, title? : String?) -> Self
+pub impl @spec.App for EguiApp
+
+pub struct EguiEngine {
+  back : &@back.Backend
+}
+pub fn EguiEngine::new(back? : &@back.Backend) -> Self
+pub impl @ui.LayoutEngine for EguiEngine
+
+// Type aliases
+
+// Traits

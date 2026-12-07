@@ -183,6 +183,24 @@ canvas.clear(context.style().background)
 For the live browser demonstration with every widget written both ways, see the
 [moonpane](https://github.com/moonbitstack/moonpane) repository (`src/examples/browser`).
 
+### Unified `moonsurf` mode
+
+`moonegui/surf` adapts `@ui.Runtime` and immediate `@ctx.Ui` apps directly onto
+`moonsurf` (`EguiEngine`, `EguiApp`, 4-state `ThemeMode`, capture/bubble events,
+and `Pass3D` slots):
+
+```moonbit
+let rt = @ui.Runtime::new(
+  0,
+  fn(m, msg : Int) { m + msg },
+  fn(m) { @ui.button("add", "Count \{m}").on_click_msg(1) },
+  engine=@surf.EguiEngine::new(),
+  theme=@ui.Theme::default(mode=@spec.ThemeMode::System),
+)
+let frame = @spec.App::step(rt, @spec.RawInput::new(@spec.Viewport::new(320.0, 200.0)))
+assert_true(frame.draw.length() > 0)
+```
+
 ## Widgets
 
 | Group | Functions |

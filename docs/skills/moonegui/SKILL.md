@@ -117,3 +117,21 @@ fn toolbar() -> @view.View {
 - A tree's cells do not clip. A region built with `Ui::child` or `Ui::region`
   does, so an outline sitting exactly on its edge loses half a pixel; give it a
   padding of one point if that matters.
+
+## Unified `moonsurf` engine
+
+`moonegui/surf` provides `EguiEngine` (implementing `@ui.LayoutEngine`) and
+`EguiApp` (implementing `@spec.App`) so the same `moonsurf/ui` node tree,
+capture/bubble listeners, `KeyMap`, and 4-state `ThemeMode` render to
+`moonsurf.Frame` (`DrawCmd`, `SemanticNode`, and `Pass3D`).
+
+```moonbit
+let rt = @ui.Runtime::new(
+  0,
+  fn(m, msg : Int) { m + msg },
+  fn(m) { @ui.button("ok", "Count \{m}").on_click_msg(1) },
+  engine=@surf.EguiEngine::new(),
+)
+let frame = @spec.App::step(rt, @spec.RawInput::new(@spec.Viewport::new(320.0, 200.0)))
+assert_true(frame.draw.length() > 0)
+```

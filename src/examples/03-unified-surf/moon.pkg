@@ -1,0 +1,9 @@
+import {
+  "moonbitstack/moonegui/surf",
+  "moonbitstack/moonsurf/record",
+  "moonbitstack/moonsurf/spec",
+  "moonbitstack/moonsurf/svg",
+  "moonbitstack/moonsurf/ui",
+}
+
+pkgtype(kind: "executable")
