@@ -62,11 +62,23 @@ pub fn style_from_theme(
 pub fn shapes_to_draw_cmds(
   shapes : Array[@paint.Clipped],
 ) -> Array[@spec.DrawCmd] {
-  let out : Array[@spec.DrawCmd] = []
+  let out : Array[@spec.DrawCmd] = Array(capacity=shapes.length())
+  let mut active_clip : @emath.Rect? = None
   for item in shapes {
-    let has_clip = item.clip != @paint.unclipped
-    if has_clip {
-      out.push(@spec.DrawCmd::PushClip(to_math_rect(item.clip)))
+    let want_clip : @emath.Rect? = if item.clip == @paint.unclipped {
+      None
+    } else {
+      Some(item.clip)
+    }
+    if want_clip != active_clip {
+      if active_clip is Some(_) {
+        out.push(@spec.DrawCmd::PopClip)
+      }
+      match want_clip {
+        Some(c) => out.push(@spec.DrawCmd::PushClip(to_math_rect(c)))
+        None => ()
+      }
+      active_clip = want_clip
     }
     match item.shape {
       @paint.Shape::Rect(rect~, corner~, fill~, stroke~) => {
@@ -170,9 +182,9 @@ pub fn shapes_to_draw_cmds(
           ),
         )
     }
-    if has_clip {
-      out.push(@spec.DrawCmd::PopClip)
-    }
+  }
+  if active_clip is Some(_) {
+    out.push(@spec.DrawCmd::PopClip)
   }
   out
 }

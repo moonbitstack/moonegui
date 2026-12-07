@@ -93,3 +93,60 @@ test "EguiEngine drives moonsurf ui Runtime with unified events, theme, and 3D p
   assert_eq(hits.length(), 1)
   assert_eq(hits[0], "save")
 }
+
+///|
+test "shapes_to_draw_cmds coalesces consecutive identical clip rects" {
+  let clip : @emath.Rect = {
+    min: { x: 10.0, y: 10.0, },
+    max: { x: 200.0, y: 120.0, },
+  }
+  let box : @emath.Rect = {
+    min: { x: 20.0, y: 20.0, },
+    max: { x: 60.0, y: 40.0, },
+  }
+  let s = @paint.Shape::Rect(
+    rect=box,
+    corner=@paint.square,
+    fill=@paint.Color::rgb(255, 0, 0),
+    stroke=@paint.no_stroke,
+  )
+  let cmds = @surf.shapes_to_draw_cmds([
+    { clip, shape: s, },
+    { clip, shape: s, },
+    { clip, shape: s, },
+  ])
+  let mut pushes = 0
+  let mut pops = 0
+  for cmd in cmds {
+    match cmd {
+      @spec.DrawCmd::PushClip(_) => pushes = pushes + 1
+      @spec.DrawCmd::PopClip => pops = pops + 1
+      _ => ()
+    }
+  }
+  assert_eq(pushes, 1)
+  assert_eq(pops, 1)
+  assert_eq(cmds.length(), 5)
+}
+
+///|
+test "EguiEngine handles 200-frame 20-widget stress loop deterministically" {
+  let rt = @ui.Runtime::new(
+    0,
+    fn(m, msg : Int32) { m + msg },
+    fn(m) {
+      let items : Array[@ui.Node[Int32]] = []
+      for i in 0..<20 {
+        items.push(@ui.button("b-\{i}", "Item \{i} (\{m})").on_click_msg(1))
+      }
+      @ui.col("stress", items)
+    },
+    engine=@surf.EguiEngine::new(),
+  )
+  let vp = @spec.Viewport::new(400.0, 800.0)
+  let first = @spec.App::step(rt, @spec.RawInput::new(vp))
+  for _ in 0..<199 {
+    let f = @spec.App::step(rt, @spec.RawInput::new(vp))
+    assert_eq(f.draw.length(), first.draw.length())
+  }
+}

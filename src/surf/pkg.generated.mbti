@@ -40,7 +40,7 @@ pub fn EguiApp::new((@ctx.Ui) -> Unit, back? : &@back.Backend, style? : @ctx.Sty
 pub impl @spec.App for EguiApp
 
 pub struct EguiEngine {
-  back : &@back.Backend
+  ctx : @ctx.Ctx
 }
 pub fn EguiEngine::new(back? : &@back.Backend) -> Self
 pub impl @ui.LayoutEngine for EguiEngine

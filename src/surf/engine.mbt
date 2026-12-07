@@ -4,13 +4,13 @@
 ///|
 /// Pixel-layout engine bridging `moonsurf/ui` `RenderNode` trees to `moonegui` widgets and `DrawCmd`s.
 pub struct EguiEngine {
-  back : &@back.Backend
+  ctx : @ctx.Ctx
 }
 
 ///|
 /// Create a pixel layout engine backed by a `moonegui` backend (defaults to `@back.Rec::new()`).
 pub fn EguiEngine::new(back~ : &@back.Backend = @back.Rec::new()) -> EguiEngine {
-  { back, }
+  { ctx: @ctx.Ctx::new(back, style=@ctx.dark), }
 }
 
 ///|
@@ -77,7 +77,9 @@ fn render_widget_and_sem(
   let children_sem : Array[@spec.SemanticNode] = []
   let mut box_rect = @emath.Rect::at(ui.rect().min, { x: 0.0, y: 0.0, })
   match node.kind {
-    @ui.Empty | @ui.Spacer(..) => ()
+    @ui.Empty => ()
+    @ui.Spacer(width~, height~) =>
+      box_rect = ui.allocate_space({ x: width, y: height, })
     @ui.Row => {
       role = @spec.Role::Row
       let r = ui.horizontal(fn(row_ui) {
@@ -361,7 +363,9 @@ pub impl @ui.LayoutEngine for EguiEngine with fn render(
 ) {
   ignore(hovered)
   let style = style_from_palette(pal)
-  let c = @ctx.Ctx::new(self.back, style~)
+  if style != self.ctx.style() {
+    self.ctx.set_style(style)
+  }
   let raw : @input.Raw = {
     screen: { min: { x: 0.0, y: 0.0, }, max: { x: vp.width, y: vp.height, }, },
     events: [],
@@ -372,7 +376,7 @@ pub impl @ui.LayoutEngine for EguiEngine with fn render(
   let boxes : Array[@ui.HitBox] = []
   let passes_3d : Array[@spec.Pass3D] = []
   let mut root_sem : @spec.SemanticNode? = None
-  let out = c.run(raw, fn(ui) {
+  let out = self.ctx.run(raw, fn(ui) {
     root_sem = Some(render_widget_and_sem(ui, root, focused, boxes, passes_3d))
   })
   let sem = match root_sem {
