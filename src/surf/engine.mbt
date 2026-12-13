@@ -64,11 +64,15 @@ fn to_sem_style(s : @ui.Style) -> @spec.SemStyle {
 fn render_widget_and_sem(
   ui : @ctx.Ui,
   node : @ui.RenderNode,
+  pal : @ui.Palette,
   focused : @ui.NodeId?,
+  hovered : @ui.NodeId?,
   boxes : Array[@ui.HitBox],
   passes_3d : Array[@spec.Pass3D],
+  extra_draw : Array[@spec.DrawCmd],
 ) -> @spec.SemanticNode {
   let is_focused = focused == Some(node.id)
+  let is_hovered = hovered == Some(node.id)
   let style = to_sem_style(node.style)
   let mut role = @spec.Role::Container
   let mut label = ""
@@ -85,7 +89,9 @@ fn render_widget_and_sem(
       let r = ui.horizontal(fn(row_ui) {
         for child in node.children {
           children_sem.push(
-            render_widget_and_sem(row_ui, child, focused, boxes, passes_3d),
+            render_widget_and_sem(
+              row_ui, child, pal, focused, hovered, boxes, passes_3d, extra_draw,
+            ),
           )
         }
       })
@@ -96,7 +102,9 @@ fn render_widget_and_sem(
       let r = ui.vertical(fn(col_ui) {
         for child in node.children {
           children_sem.push(
-            render_widget_and_sem(col_ui, child, focused, boxes, passes_3d),
+            render_widget_and_sem(
+              col_ui, child, pal, focused, hovered, boxes, passes_3d, extra_draw,
+            ),
           )
         }
       })
@@ -119,9 +127,12 @@ fn render_widget_and_sem(
                 render_widget_and_sem(
                   row_ui,
                   node.children[j],
+                  pal,
                   focused,
+                  hovered,
                   boxes,
                   passes_3d,
+                  extra_draw,
                 ),
               )
             }
@@ -141,7 +152,9 @@ fn render_widget_and_sem(
         }
         for child in node.children {
           children_sem.push(
-            render_widget_and_sem(p_ui, child, focused, boxes, passes_3d),
+            render_widget_and_sem(
+              p_ui, child, pal, focused, hovered, boxes, passes_3d, extra_draw,
+            ),
           )
         }
       })
@@ -155,7 +168,9 @@ fn render_widget_and_sem(
       let (_, resp) = @widget.scroll_area(ui, w, h, 0.0, fn(s_ui) {
         for child in node.children {
           children_sem.push(
-            render_widget_and_sem(s_ui, child, focused, boxes, passes_3d),
+            render_widget_and_sem(
+              s_ui, child, pal, focused, hovered, boxes, passes_3d, extra_draw,
+            ),
           )
         }
       })
@@ -175,7 +190,9 @@ fn render_widget_and_sem(
           @widget.heading(m_ui, title) |> ignore
           for child in node.children {
             children_sem.push(
-              render_widget_and_sem(m_ui, child, focused, boxes, passes_3d),
+              render_widget_and_sem(
+                m_ui, child, pal, focused, hovered, boxes, passes_3d, extra_draw,
+              ),
             )
           }
         })
@@ -189,7 +206,9 @@ fn render_widget_and_sem(
         ui.vertical(fn(s_ui) {
           for child in node.children {
             children_sem.push(
-              render_widget_and_sem(s_ui, child, focused, boxes, passes_3d),
+              render_widget_and_sem(
+                s_ui, child, pal, focused, hovered, boxes, passes_3d, extra_draw,
+              ),
             )
           }
         })
@@ -197,7 +216,9 @@ fn render_widget_and_sem(
         ui.horizontal(fn(s_ui) {
           for child in node.children {
             children_sem.push(
-              render_widget_and_sem(s_ui, child, focused, boxes, passes_3d),
+              render_widget_and_sem(
+                s_ui, child, pal, focused, hovered, boxes, passes_3d, extra_draw,
+              ),
             )
           }
         })
@@ -328,6 +349,24 @@ fn render_widget_and_sem(
       box_rect = r
       passes_3d.push(@spec.Pass3D::new(id, to_math_rect(r), scene_tag~))
     }
+    @ui.Custom(w) => {
+      let avail = ui.rect().max.x - ui.rect().min.x
+      let (cw, ch) = w.measure(avail)
+      let r = ui.allocate_space({ x: cw, y: ch, })
+      let mr = to_math_rect(r)
+      for cmd in w.draw_pixel(mr, pal, is_focused, is_hovered) {
+        extra_draw.push(cmd)
+      }
+      if node.focusable {
+        boxes.push({
+          id: node.id,
+          bounds: mr,
+          focusable: node.focusable,
+          disabled: node.disabled,
+        })
+      }
+      return w.semantic(node.id, mr, is_focused, is_hovered)
+    }
   }
   let mrect = to_math_rect(box_rect)
   if node.focusable {
@@ -361,7 +400,6 @@ pub impl @ui.LayoutEngine for EguiEngine with fn render(
   focused,
   hovered,
 ) {
-  ignore(hovered)
   let style = style_from_palette(pal)
   if style != self.ctx.style() {
     self.ctx.set_style(style)
@@ -375,9 +413,14 @@ pub impl @ui.LayoutEngine for EguiEngine with fn render(
   }
   let boxes : Array[@ui.HitBox] = []
   let passes_3d : Array[@spec.Pass3D] = []
+  let extra_draw : Array[@spec.DrawCmd] = []
   let mut root_sem : @spec.SemanticNode? = None
   let out = self.ctx.run(raw, fn(ui) {
-    root_sem = Some(render_widget_and_sem(ui, root, focused, boxes, passes_3d))
+    root_sem = Some(
+      render_widget_and_sem(
+        ui, root, pal, focused, hovered, boxes, passes_3d, extra_draw,
+      ),
+    )
   })
   let sem = match root_sem {
     Some(s) => [s]
@@ -390,5 +433,8 @@ pub impl @ui.LayoutEngine for EguiEngine with fn render(
     semantic=sem,
     passes_3d~,
   )
+  for cmd in extra_draw {
+    frame.draw.push(cmd)
+  }
   (frame, boxes)
 }

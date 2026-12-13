@@ -150,3 +150,126 @@ test "EguiEngine handles 200-frame 20-widget stress loop deterministically" {
     assert_eq(f.draw.length(), first.draw.length())
   }
 }
+
+///|
+priv struct TestCustomWidget {
+  label : String
+}
+
+///|
+impl @ui.Widget for TestCustomWidget with fn widget_name(_self) {
+  "test-custom"
+}
+
+///|
+impl @ui.Widget for TestCustomWidget with fn measure(_self, _avail) {
+  (80.0, 24.0)
+}
+
+///|
+impl @ui.Widget for TestCustomWidget with fn draw_pixel(
+  self,
+  rect,
+  pal,
+  _focused,
+  _hovered,
+) {
+  ignore(self)
+  [
+    @spec.DrawCmd::Rect(
+      rect~,
+      radius=4.0,
+      fill=Some(@spec.Fill::Solid(pal.accent)),
+      stroke=None,
+    ),
+  ]
+}
+
+///|
+impl @ui.Widget for TestCustomWidget with fn draw_cells(
+  _self,
+  _grid,
+  _x,
+  _y,
+  _w,
+  _h,
+  _pal,
+  _focused,
+  _hovered,
+) {
+  ()
+}
+
+///|
+impl @ui.Widget for TestCustomWidget with fn semantic(
+  self,
+  id,
+  rect,
+  focused,
+  _hovered,
+) {
+  @spec.SemanticNode::new(
+    id.value(),
+    @spec.Role::Custom("test-custom"),
+    rect,
+    label=self.label,
+    focused~,
+  )
+}
+
+///|
+test "EguiEngine renders Custom(&Widget) draw commands and semantic" {
+  let rt = @ui.Runtime::new(
+    0,
+    fn(model, _msg : Int32) { model },
+    fn(_model) {
+      @ui.custom("cw", TestCustomWidget::{ label: "dial", }, focusable=true)
+    },
+    engine=@surf.EguiEngine::new(),
+  )
+  let vp = @spec.Viewport::new(320.0, 240.0)
+  let frame = @spec.App::step(rt, @spec.RawInput::new(vp))
+  assert_true(frame.draw.length() >= 1)
+  assert_eq(frame.semantic.length(), 1)
+  assert_eq(frame.semantic[0].label, "dial")
+  assert_eq(frame.semantic[0].role, @spec.Role::Custom("test-custom"))
+}
+
+///|
+test "from_moonsurf_event maps Touch and ImeCommit" {
+  let touch_down = @spec.Event::Touch(
+    id=1,
+    kind=@spec.PointerKind::Down,
+    x=12.0,
+    y=34.0,
+    pressure=0.8,
+    mods=@spec.Modifiers::none(),
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(touch_down),
+    Some(
+      @input.Event::PointerButton(
+        at={ x: 12.0, y: 34.0, },
+        btn=@input.Btn::Primary,
+        down=true,
+        mods=@input.none,
+      ),
+    ),
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(@spec.Event::ImeCommit("你好")),
+    Some(@input.Event::Text("你好")),
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(
+      @spec.Event::ImePreedit(text="ni", cursor_start=0, cursor_end=2),
+    ),
+    None,
+  )
+  assert_eq(
+    @surf.from_moonsurf_event(
+      @spec.Event::FileDrop(paths=["a.png"], x=1.0, y=2.0),
+    ),
+    None,
+  )
+}

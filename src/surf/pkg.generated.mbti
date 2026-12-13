@@ -6,6 +6,7 @@ import {
   "moonbitstack/moonegui/ctx",
   "moonbitstack/moonegui/input",
   "moonbitstack/moonegui/paint",
+  "moonbitstack/moonmath",
   "moonbitstack/moonrgba",
   "moonbitstack/moonsurf/spec",
   "moonbitstack/moonsurf/ui",
@@ -18,7 +19,7 @@ pub fn from_moonsurf_event(@spec.Event) -> @input.Event?
 
 pub fn from_moonsurf_input(@spec.RawInput) -> @input.Raw
 
-pub fn output_to_frame(@ctx.Output, @spec.Viewport, background? : @moonrgba.Color, cursor? : @spec.Cursor, title? : String?, semantic? : Array[@spec.SemanticNode], passes_3d? : Array[@spec.Pass3D]) -> @spec.Frame
+pub fn output_to_frame(@ctx.Output, @spec.Viewport, background? : @moonrgba.Color, cursor? : @spec.Cursor, title? : String?, semantic? : Array[@spec.SemanticNode], passes_3d? : Array[@spec.Pass3D], ime_cursor_rect? : @moonmath.Rect?, host_cmds? : Array[@spec.HostCmd]) -> @spec.Frame
 
 pub fn rgba_to_color(@moonrgba.Color) -> @paint.Color
 

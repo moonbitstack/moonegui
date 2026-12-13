@@ -199,6 +199,8 @@ pub fn output_to_frame(
   title~ : String? = None,
   semantic~ : Array[@spec.SemanticNode] = [],
   passes_3d~ : Array[@spec.Pass3D] = [],
+  ime_cursor_rect~ : @moonmath.Rect? = None,
+  host_cmds~ : Array[@spec.HostCmd] = [],
 ) -> @spec.Frame {
   @spec.Frame::new(
     vp,
@@ -208,6 +210,8 @@ pub fn output_to_frame(
     semantic~,
     draw=shapes_to_draw_cmds(out.shapes),
     passes_3d~,
+    ime_cursor_rect~,
+    host_cmds~,
   )
 }
 
@@ -282,9 +286,28 @@ pub fn from_moonsurf_event(ev : @spec.Event) -> @input.Event? {
         None => None
       }
     @spec.Event::Text(s) => Some(@input.Event::Text(s))
+    @spec.Event::ImeCommit(s) => Some(@input.Event::Text(s))
     @spec.Event::Paste(s) => Some(@input.Event::Paste(s))
     @spec.Event::Focus(f) => Some(@input.Event::Focus(f))
-    @spec.Event::Resize(_)
+    @spec.Event::Touch(kind~, x~, y~, mods~, ..) => {
+      let at : @emath.Vec2 = { x, y, }
+      match kind {
+        @spec.PointerKind::Move => Some(@input.Event::PointerMoved(at))
+        @spec.PointerKind::Cancel => Some(@input.Event::PointerGone)
+        @spec.PointerKind::Down | @spec.PointerKind::Up =>
+          Some(
+            @input.Event::PointerButton(
+              at~,
+              btn=@input.Btn::Primary,
+              down=kind == @spec.PointerKind::Down,
+              mods=to_input_mods(mods),
+            ),
+          )
+      }
+    }
+    @spec.Event::ImePreedit(..)
+    | @spec.Event::FileDrop(..)
+    | @spec.Event::Resize(_)
     | @spec.Event::ThemeChanged(_)
     | @spec.Event::CloseRequested
     | @spec.Event::Tick(_) => None
