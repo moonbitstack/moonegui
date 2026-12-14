@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonegui/laws"
+
+// Values
+pub fn clamp_panel_width(Int32, Int32, Int32) -> Int32
+
+pub fn clamp_scroll_offset(Int32, Int32) -> Int32
+
+pub fn non_neg_span(Int32, Int32) -> Int32
+
+pub fn safe_dpi_percent(Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

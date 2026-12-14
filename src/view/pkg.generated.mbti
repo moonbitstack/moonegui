@@ -32,6 +32,8 @@ pub fn edit(String, Tag, hint? : String, width? : Double) -> View
 
 pub fn empty() -> View
 
+pub fn from_html(String, base_tag? : Int32) -> View
+
 pub fn grid(Int32, Array[View]) -> View
 
 pub fn grid_with(Int32, @layout.Flow, Array[View]) -> View

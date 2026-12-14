@@ -5,6 +5,7 @@ import {
   "moonbitstack/moonegui/back",
   "moonbitstack/moonegui/emath",
   "moonbitstack/moonegui/paint",
+  "moonbitstack/moonfont",
 }
 
 // Values
@@ -31,6 +32,12 @@ pub fn x_at(&@back.Backend, String, @paint.FontId, Int32) -> Double
 // Errors
 
 // Types and methods
+pub struct FontMeasurer {
+  face : @moonfont.Face
+}
+pub fn FontMeasurer::line_height(Self, Int32) -> Double
+pub fn FontMeasurer::measure(Self, String, Int32) -> @emath.Vec2
+pub fn FontMeasurer::new(@moonfont.Face) -> Self
 
 // Type aliases
 

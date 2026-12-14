@@ -135,3 +135,9 @@ let rt = @ui.Runtime::new(
 let frame = @spec.App::step(rt, @spec.RawInput::new(@spec.Viewport::new(320.0, 200.0)))
 assert_true(frame.draw.length() > 0)
 ```
+
+## HTML-to-View & Target Profiles (`0.4.0`)
+
+- Use `@view.from_html(html)` to compile HTML fragments (`moonxml/html`) into `@view.View` trees.
+- Use `@text.FontMeasurer::new(face)` for `@moonfont.Face` metrics.
+- Use `@surf.step_for_target(app, raw, profile, passes_3d=...)` for `DesktopSoft`, `DesktopGpu`, `WebHtml`, `WebCanvas`, or `Headless` targets.

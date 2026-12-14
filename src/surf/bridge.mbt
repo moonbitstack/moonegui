@@ -206,11 +206,11 @@ pub fn output_to_frame(
     vp,
     background~,
     cursor~,
-    title~,
+    title?,
     semantic~,
     draw=shapes_to_draw_cmds(out.shapes),
     passes_3d~,
-    ime_cursor_rect~,
+    ime_cursor_rect?,
     host_cmds~,
   )
 }

@@ -47,9 +47,9 @@ pub impl @spec.App for EguiApp with fn step(self, raw) {
 ///|
 fn to_sem_style(s : @ui.Style) -> @spec.SemStyle {
   @spec.SemStyle::new(
-    bg=s.bg,
-    fg=s.fg,
-    border=s.border_color,
+    bg?=s.bg,
+    fg?=s.fg,
+    border?=s.border_color,
     border_width=match s.border {
       @ui.BorderStyle::None => 0.0
       @ui.BorderStyle::Heavy => 2.0

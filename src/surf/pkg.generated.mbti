@@ -2,6 +2,7 @@
 package "moonbitstack/moonegui/surf"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonegui/back",
   "moonbitstack/moonegui/ctx",
   "moonbitstack/moonegui/input",
@@ -25,6 +26,8 @@ pub fn rgba_to_color(@moonrgba.Color) -> @paint.Color
 
 pub fn shapes_to_draw_cmds(Array[@paint.Clipped]) -> Array[@spec.DrawCmd]
 
+pub fn step_for_target(EguiApp, @spec.RawInput, TargetProfile, passes_3d? : Array[@spec.Pass3D]) -> @spec.Frame
+
 pub fn style_from_palette(@ui.Palette) -> @ctx.Style
 
 pub fn style_from_theme(@ui.Theme, system_dark? : Bool, hour? : Int32) -> @ctx.Style
@@ -45,6 +48,18 @@ pub struct EguiEngine {
 }
 pub fn EguiEngine::new(back? : &@back.Backend) -> Self
 pub impl @ui.LayoutEngine for EguiEngine
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TargetProfile {
+  WebHtml
+  WebCanvas
+  DesktopSoft
+  DesktopGpu
+  Headless
+}
+pub fn TargetProfile::is_browser(Self) -> Bool
+pub fn TargetProfile::is_native_desktop(Self) -> Bool
+pub fn TargetProfile::supports_3d_pass(Self) -> Bool
 
 // Type aliases
 

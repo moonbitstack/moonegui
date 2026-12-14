@@ -5,6 +5,7 @@
 // built again. What a node reports is an `Event`, and what a program does with
 // it is the program's business.
 import {
+  "moonbitlang/core/string",
   "moonbitstack/moonegui/ctx",
   "moonbitstack/moonegui/emath",
   "moonbitstack/moonegui/hit",
@@ -14,6 +15,8 @@ import {
   "moonbitstack/moonegui/paint",
   "moonbitstack/moonegui/text",
   "moonbitstack/moonegui/widget",
+  "moonbitstack/moonxml",
+  "moonbitstack/moonxml/html",
 }
 
 import {

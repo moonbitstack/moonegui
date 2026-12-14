@@ -224,6 +224,17 @@ viewports, drag and drop, animation, overlays that float above their neighbours,
 and a colour picker. Text is drawn a row at a time by the backend; glyph
 positions are used only for carets and selections.
 
+## HTML to View & Multi-Target Profiles
+
+- `@view.from_html(html)` compiles an HTML+CSS-subset fragment (`h1`..`h3`, `p`, `button`, `input[type=checkbox|text|range]`, `hr`, `div style="flex-direction: row"`) via `moonxml/html` into a declarative `@view.View`.
+- `@text.FontMeasurer` measures text with `@moonfont.Face`.
+- `@surf.step_for_target(app, raw, profile, passes_3d=...)` routes frames across `DesktopSoft`, `DesktopGpu` (with `moon3d` `Pass3D` slots), `WebHtml`, `WebCanvas`, and `Headless`.
+
+## Conformance
+
+- **Formal proofs (`moon prove src/laws`)**: verified with Z3 on every Linux CI run (`clamp_scroll_offset`, `safe_dpi_percent`, `non_neg_span`, `clamp_panel_width`).
+- **All-target parity**: 242 tests run identically on `wasm`, `wasm-gc`, `js`, and `native`.
+
 ## License
 
 Apache-2.0.

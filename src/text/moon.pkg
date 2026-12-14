@@ -7,4 +7,5 @@ import {
   "moonbitstack/moonegui/back",
   "moonbitstack/moonegui/emath",
   "moonbitstack/moonegui/paint",
+  "moonbitstack/moonfont",
 }
