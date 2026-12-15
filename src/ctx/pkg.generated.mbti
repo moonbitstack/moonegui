@@ -11,6 +11,7 @@ import {
   "moonbitstack/moonegui/layout",
   "moonbitstack/moonegui/mem",
   "moonbitstack/moonegui/paint",
+  "moonbitstack/mooni18n/spec",
 }
 
 // Values
@@ -49,6 +50,18 @@ pub fn Ctx::request_repaint(Self) -> Unit
 pub fn Ctx::run(Self, @input.Raw, (Ui) -> Unit) -> Output
 pub fn Ctx::set_style(Self, Style) -> Unit
 pub fn Ctx::style(Self) -> Style
+
+pub struct Localizer {
+  catalog : &@spec.Catalog
+  mut locale : @spec.Locale
+  supported : Array[@spec.Locale]
+  fallback : @spec.Locale
+}
+pub fn Localizer::locale(Self) -> @spec.Locale
+pub fn Localizer::negotiate(Self, String) -> @spec.Locale
+pub fn Localizer::new(&@spec.Catalog, Array[@spec.Locale], @spec.Locale) -> Self
+pub fn Localizer::set_locale(Self, @spec.Locale) -> Unit
+pub fn Localizer::tr(Self, String, args? : Map[String, String], count? : Int32?) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Output {

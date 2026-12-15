@@ -13,4 +13,5 @@ import {
   "moonbitstack/moonegui/layout",
   "moonbitstack/moonegui/mem",
   "moonbitstack/moonegui/paint",
+  "moonbitstack/mooni18n",
 }
