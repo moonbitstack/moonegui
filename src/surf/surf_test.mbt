@@ -26,7 +26,7 @@ test "color and input round-trip between moonegui and moonsurf" {
 test "EguiApp implements moonsurf spec.App" {
   let app = @surf.EguiApp::new(
     fn(ui) { @widget.button(ui, "Save") |> ignore },
-    title=Some("Settings"),
+    title="Settings",
   )
   let vp = @spec.Viewport::new(320.0, 200.0)
   let frame = @spec.App::step(app, @spec.RawInput::new(vp))

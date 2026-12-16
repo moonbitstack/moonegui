@@ -5,7 +5,7 @@
 test "step_for_target emits Frame for desktop, browser, and headless with Pass3D" {
   let app = @surf.EguiApp::new(
     fn(ui) { @widget.button(ui, "L5 multi-target") |> ignore },
-    title=Some("demo"),
+    title="demo",
   )
   let vp = @spec.Viewport::new(800.0, 600.0)
   let raw = @spec.RawInput::new(vp)

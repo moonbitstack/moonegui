@@ -27,7 +27,7 @@ pub fn EguiApp::new(
   draw : (@ctx.Ui) -> Unit,
   back~ : &@back.Backend = @back.Rec::new(),
   style~ : @ctx.Style = @ctx.dark,
-  title~ : String? = None,
+  title? : String,
 ) -> EguiApp {
   { ctx: @ctx.Ctx::new(back, style~), title, draw, }
 }
@@ -40,7 +40,7 @@ pub impl @spec.App for EguiApp with fn step(self, raw) {
     out,
     raw.viewport,
     background=color_to_rgba(self.ctx.style().background),
-    title=self.title,
+    title?=self.title,
   )
 }
 

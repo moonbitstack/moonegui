@@ -61,7 +61,7 @@ pub fn Localizer::locale(Self) -> @spec.Locale
 pub fn Localizer::negotiate(Self, String) -> @spec.Locale
 pub fn Localizer::new(&@spec.Catalog, Array[@spec.Locale], @spec.Locale) -> Self
 pub fn Localizer::set_locale(Self, @spec.Locale) -> Unit
-pub fn Localizer::tr(Self, String, args? : Map[String, String], count? : Int32?) -> String
+pub fn Localizer::tr(Self, String, args? : Map[String, String], count? : Int32) -> String
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Output {

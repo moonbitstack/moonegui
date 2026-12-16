@@ -52,7 +52,7 @@ pub fn step_for_target(
     out,
     raw.viewport,
     background=color_to_rgba(app.ctx.style().background),
-    title=app.title,
+    title?=app.title,
     passes_3d=attached_3d,
   )
 }

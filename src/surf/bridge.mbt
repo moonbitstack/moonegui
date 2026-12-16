@@ -196,10 +196,10 @@ pub fn output_to_frame(
   vp : @spec.Viewport,
   background~ : @moonrgba.Color = @moonrgba.Color::rgb(18, 18, 22),
   cursor~ : @spec.Cursor = @spec.Cursor::Default,
-  title~ : String? = None,
+  title? : String,
   semantic~ : Array[@spec.SemanticNode] = [],
   passes_3d~ : Array[@spec.Pass3D] = [],
-  ime_cursor_rect~ : @moonmath.Rect? = None,
+  ime_cursor_rect? : @moonmath.Rect,
   host_cmds~ : Array[@spec.HostCmd] = [],
 ) -> @spec.Frame {
   @spec.Frame::new(
