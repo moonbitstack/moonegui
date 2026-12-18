@@ -235,6 +235,7 @@ fn font_text(font : @paint.FontId) -> String {
   (match font.family {
     Sans => "sans"
     Mono => "mono"
+    Serif => "serif"
   }) +
   "/" +
   number(font.size)

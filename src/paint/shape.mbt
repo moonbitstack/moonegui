@@ -102,8 +102,8 @@ pub fn Corner::same(radius : Double) -> Corner {
 }
 
 ///|
-/// Which font to draw text in. The family is a choice between the two a user
-/// interface actually needs; the size is in logical pixels.
+/// Which font to draw text in. The family names the role a user interface
+/// needs — body, code, or display — and the size is in logical pixels.
 #derive(Eq, Debug)
 pub(all) struct FontId {
   size : Double
@@ -115,6 +115,7 @@ pub(all) struct FontId {
 pub(all) enum Family {
   Sans
   Mono
+  Serif
 }
 
 ///|

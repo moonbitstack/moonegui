@@ -467,6 +467,25 @@ fn wrap_text(
       }
       if br <= line_start {
         br = i
+        // Do not split an ASCII word across lines when wrapping CJK text:
+        // back up to the start of the word if it fits on the next line.
+        if ch.is_ascii_alphabetic() || ch.is_ascii_digit() {
+          let mut k2 = i
+          while k2 > line_start &&
+                (
+                  (
+                    chars[k2 - 1].is_ascii_alphabetic() ||
+                    chars[k2 - 1].is_ascii_digit()
+                  ) ||
+                  chars[k2 - 1] == '_' ||
+                  chars[k2 - 1] == '-'
+                ) {
+            k2 -= 1
+          }
+          if k2 > line_start {
+            br = k2
+          }
+        }
       }
       let mut end = br
       while end > line_start && chars[end - 1] == ' ' {
@@ -613,6 +632,14 @@ pub fn draw_header(
 ) -> Unit {
   let p = ui.painter()
   p.rect(rect_of(0.0, 0.0, width, height), fill=look.bg)
+  // A background hit so clicks on the strip are consumed here and not by the
+  // page underneath; controls drawn later take precedence over it.
+  let bg_resp = hit_rect(
+    ui,
+    rect_of(0.0, 0.0, width, height),
+    "hdr-bg",
+    @hit.click,
+  )
   let narrow = width < 760.0
   let zh = cz.lang == "zh"
   let pad = @emath.clamp(width * 0.03, 14.0, 32.0)
@@ -932,9 +959,10 @@ pub fn draw_header(
   }
 
   // Clicking the strip away from any control dismisses the open panel.
-  if cz.env_open && !any_hit && ui.ctx().input().clicked(@input.Btn::Primary) {
+  if cz.env_open && bg_resp.clicked {
     cz.push("env\tclose")
   }
+  ignore(any_hit)
 
   p.rect(rect_of(0.0, height - 1.0, width, 1.0), fill=look.rule)
   if cz.scrolled {
@@ -950,12 +978,16 @@ pub fn draw_header(
 pub fn draw_env(
   ui : @ctx.Ui,
   cz : ChromeState,
-  width : Double,
-  height : Double,
+  area : @emath.Rect,
   look : Look,
 ) -> Unit {
   let p = ui.painter()
-  let panel = rect_of(1.0, 1.0, width - 8.0, height - 8.0)
+  let panel = rect_of(
+    area.min.x + 1.0,
+    area.min.y + 1.0,
+    area.width() - 8.0,
+    area.height() - 8.0,
+  )
   let zh = cz.lang == "zh"
   p.rect(panel.translate({ x: 5.0, y: 5.0, }), fill=look.shadow)
   p.rect(
@@ -964,6 +996,14 @@ pub fn draw_env(
     stroke=strong_line(look),
     corner=@paint.Corner::same(2.0),
   )
+  // Swallow clicks on the panel body; buttons and list rows drawn later win.
+  let env_bg = hit_rect(
+    ui,
+    rect_of(panel.min.x, panel.min.y, panel.width(), panel.height()),
+    "env-bg",
+    @hit.click,
+  )
+  ignore(env_bg)
   let head_h = 30.0
   p.rect(
     rect_of(

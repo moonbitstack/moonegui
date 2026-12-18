@@ -14,6 +14,10 @@ priv enum Scene {
   EnvScene
   FooterScene
   RailScene
+  PageHomeScene
+  PageGuideScene
+  PageApiScene
+  PageShowcaseScene
 }
 
 ///|
@@ -35,6 +39,7 @@ priv struct Instance {
   wall : WallState
   lab : LabState
   chrome : ChromeState
+  page : PageState
 }
 
 ///|
@@ -50,6 +55,10 @@ fn scene_of(name : String) -> Scene {
     "wall" => WallScene
     "lab" => LabScene
     "header" => HeaderScene
+    "page-home" => PageHomeScene
+    "page-guide" => PageGuideScene
+    "page-api" => PageApiScene
+    "page-showcase" => PageShowcaseScene
     "env" => EnvScene
     "footer" => FooterScene
     "rail" => RailScene
@@ -75,6 +84,17 @@ fn make_instance(canvas_id : String, scene : Scene) -> Instance {
     wall: WallState::new(),
     lab: LabState::new(),
     chrome: ChromeState::new(),
+    page: PageState::new(page_kind_of(scene)),
+  }
+}
+
+///|
+fn page_kind_of(scene : Scene) -> PageKind {
+  match scene {
+    PageGuideScene => Guide
+    PageApiScene => Api
+    PageShowcaseScene => Showcase
+    _ => Home
   }
 }
 
@@ -179,6 +199,42 @@ pub fn set_rail(
 ///|
 /// Drain the actions queued by the chrome controls this frame as newline
 /// separated `verb\targument` lines.
+#export_name("set_page_content")
+pub fn set_page_content(handle : Int32, text : String) -> Unit {
+  match instances.get(handle) {
+    Some(inst) => inst.page.set_content(text)
+    None => ()
+  }
+}
+
+///|
+#export_name("set_anchor")
+pub fn set_anchor(handle : Int32, anchor : String) -> Unit {
+  match instances.get(handle) {
+    Some(inst) => inst.page.set_anchor(anchor)
+    None => ()
+  }
+}
+
+///|
+#export_name("invalidate")
+pub fn invalidate(handle : Int32) -> Unit {
+  match instances.get(handle) {
+    Some(inst) => inst.page.layout_dirty = true
+    None => ()
+  }
+}
+
+///|
+#export_name("clipboard")
+pub fn clipboard(handle : Int32) -> String {
+  match instances.get(handle) {
+    Some(inst) => inst.page.take_clipboard()
+    None => ""
+  }
+}
+
+///|
 #export_name("take_actions")
 pub fn take_actions(handle : Int32) -> String {
   match instances.get(handle) {
@@ -240,6 +296,35 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
         )
       }
     TypewriterDeskScene => inst.desk.on_events(events, now)
+    PageHomeScene => {
+      let pointers : Array[@spec.Event] = []
+      for ev in events {
+        match ev {
+          @spec.Event::Pointer(..) => pointers.push(ev)
+          _ => ()
+        }
+      }
+      if inst.page.desk_focus && !inst.page.home_state.editing {
+        inst.home.tw.on_events(events, now)
+      } else {
+        inst.home.tw.on_events(pointers, now)
+      }
+    }
+    PageShowcaseScene => {
+      let focused = !inst.ctx.memory().focused().is_nothing()
+      let pointers : Array[@spec.Event] = []
+      for ev in events {
+        match ev {
+          @spec.Event::Pointer(..) => pointers.push(ev)
+          _ => ()
+        }
+      }
+      if inst.page.desk_focus && !inst.page.prev_typing && !focused {
+        inst.page.desk.on_events(events, now)
+      } else {
+        inst.page.desk.on_events(pointers, now)
+      }
+    }
     _ => ()
   }
   let look = look_of(inst.dark)
@@ -282,10 +367,23 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
         )
       LabScene => draw_lab(ui, inst.lab, width, height, look)
       HeaderScene => draw_header(ui, inst.chrome, width, height, look)
-      EnvScene => draw_env(ui, inst.chrome, width, height, look)
+      EnvScene =>
+        draw_env(ui, inst.chrome, rect_of(0.0, 0.0, width, height), look)
       FooterScene => draw_footer(ui, inst.chrome, width, height, look)
       RailScene =>
         draw_rail(ui, inst.chrome, width, height, look, dt, inst.reduced)
+      PageHomeScene | PageGuideScene | PageApiScene | PageShowcaseScene =>
+        draw_page(
+          ui,
+          inst.page,
+          inst.chrome,
+          width,
+          height,
+          look,
+          now,
+          dt,
+          inst.reduced,
+        )
     }
   })
   let down = inst.ctx.input().is_down(@input.Btn::Primary)
@@ -303,6 +401,21 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
     TypewriterDeskScene => {
       inst.desk.tw.settle_pointer(down)
       inst.desk.tw.advance(dt, inst.reduced)
+    }
+    PageHomeScene => {
+      let home = inst.page.home_state
+      home.tw.settle_pointer(down)
+      home.tw.advance(dt, inst.reduced)
+      home.frames = home.frames + 1
+      home.shapes = out.shapes.length()
+      home.history.push(out.shapes.length().to_double())
+      while home.history.length() > 48 {
+        home.history.remove(0) |> ignore
+      }
+    }
+    PageShowcaseScene => {
+      inst.page.desk.tw.settle_pointer(down)
+      inst.page.desk.tw.advance(dt, inst.reduced)
     }
     _ => ()
   }

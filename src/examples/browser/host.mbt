@@ -55,14 +55,16 @@ extern "js" fn js_dpr(canvas_id : String) -> Double =
   #| }
 
 ///|
-extern "js" fn js_measure(text : String, size : Double, mono : Int32) -> Double =
-  #| (text, size, mono) => {
+extern "js" fn js_measure(text : String, size : Double, mode : Int32) -> Double =
+  #| (text, size, mode) => {
   #|   const m = globalThis.__mng;
   #|   const c = m.meter;
-  #|   const family = mono
+  #|   const family = mode === 1
   #|     ? '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-  #|     : '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  #|   c.font = (mono ? "500 " : "400 ") + size + "px " + family;
+  #|     : mode === 2
+  #|       ? '"Instrument Serif", Georgia, "Times New Roman", serif'
+  #|       : '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  #|   c.font = (mode === 1 ? "500 " : "400 ") + size + "px " + family;
   #|   return c.measureText(text).width;
   #| }
 
@@ -74,17 +76,19 @@ extern "js" fn js_line_height(size : Double) -> Double =
 extern "js" fn js_prefix(
   text : String,
   size : Double,
-  mono : Int32,
+  mode : Int32,
   room : Double,
 ) -> Int32 =
-  #| (text, size, mono, room) => {
+  #| (text, size, mode, room) => {
   #|   if (room <= 0) return 0;
   #|   const m = globalThis.__mng;
   #|   const c = m.meter;
-  #|   const family = mono
+  #|   const family = mode === 1
   #|     ? '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-  #|     : '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  #|   c.font = (mono ? "500 " : "400 ") + size + "px " + family;
+  #|     : mode === 2
+  #|       ? '"Instrument Serif", Georgia, "Times New Roman", serif'
+  #|       : '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  #|   c.font = (mode === 1 ? "500 " : "400 ") + size + "px " + family;
   #|   if (c.measureText(text).width <= room) return text.length;
   #|   let low = 0, high = text.length;
   #|   while (low < high) {
@@ -301,18 +305,20 @@ extern "js" fn js_text(
   y : Double,
   text : String,
   size : Double,
-  mono : Int32,
+  mode : Int32,
   r : Int32,
   g : Int32,
   b : Int32,
   a : Int32,
 ) -> Unit =
-  #| (canvasId, x, y, text, size, mono, r, g, b, a) => {
+  #| (canvasId, x, y, text, size, mode, r, g, b, a) => {
   #|   const c = globalThis.__mng.canvases.get(canvasId).ctx;
-  #|   const family = mono
+  #|   const family = mode === 1
   #|     ? '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-  #|     : '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  #|   c.font = (mono ? "500 " : "400 ") + size + "px " + family;
+  #|     : mode === 2
+  #|       ? '"Instrument Serif", Georgia, "Times New Roman", serif'
+  #|       : '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  #|   c.font = (mode === 1 ? "500 " : "400 ") + size + "px " + family;
   #|   c.textBaseline = "top";
   #|   c.textAlign = "left";
   #|   c.fillStyle = "rgba(" + r + "," + g + "," + b + "," + (a / 255) + ")";
@@ -333,12 +339,20 @@ pub fn Meter::new() -> Meter {
 }
 
 ///|
-pub impl @back.Backend for Meter with fn measure(_self, text, font) {
-  let mono = match font.family {
+fn family_mode(font : @paint.FontId) -> Int32 {
+  match font.family {
     @paint.Family::Mono => 1
+    @paint.Family::Serif => 2
     _ => 0
   }
-  { x: js_measure(text, font.size, mono), y: js_line_height(font.size), }
+}
+
+///|
+pub impl @back.Backend for Meter with fn measure(_self, text, font) {
+  {
+    x: js_measure(text, font.size, family_mode(font)),
+    y: js_line_height(font.size),
+  }
 }
 
 ///|
@@ -353,11 +367,7 @@ pub impl @back.Backend for Meter with fn measure_prefix(
   font,
   width,
 ) {
-  let mono = match font.family {
-    @paint.Family::Mono => 1
-    _ => 0
-  }
-  js_prefix(text, font.size, mono, width)
+  js_prefix(text, font.size, family_mode(font), width)
 }
 
 ///|
@@ -620,12 +630,14 @@ pub fn present_frame(canvas_id : String, frame : @spec.Frame) -> Unit {
       }
       @spec.DrawCmd::TextRun(x~, y~, text~, size~, font~, color~, ..) => {
         let c = @surf.rgba_to_color(color)
-        let mono = if font.contains("mono") || font.contains("Mono") {
+        let mode = if font.contains("mono") || font.contains("Mono") {
           1
+        } else if font.contains("serif") || font.contains("Serif") {
+          2
         } else {
           0
         }
-        js_text(canvas_id, x, y, text, size, mono, c.r, c.g, c.b, c.a)
+        js_text(canvas_id, x, y, text, size, mode, c.r, c.g, c.b, c.a)
       }
       _ => ()
     }

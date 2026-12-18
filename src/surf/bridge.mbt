@@ -157,6 +157,7 @@ pub fn shapes_to_draw_cmds(
         let font = match galley.font.family {
           @paint.Family::Mono => "monospace"
           @paint.Family::Sans => "sans-serif"
+          @paint.Family::Serif => "serif"
         }
         let rgba = color_to_rgba(color)
         for row in galley.rows {

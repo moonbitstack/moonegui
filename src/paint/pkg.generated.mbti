@@ -62,6 +62,7 @@ pub fn Corner::to_repr(Self) -> @debug.Repr
 pub(all) enum Family {
   Sans
   Mono
+  Serif
 }
 pub fn Family::equal(Self, Self) -> Bool
 pub fn Family::not_equal(Self, Self) -> Bool

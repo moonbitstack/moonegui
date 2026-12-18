@@ -117,6 +117,11 @@ pub fn sans(size : Double) -> @paint.FontId {
 }
 
 ///|
+pub fn serif(size : Double) -> @paint.FontId {
+  { size, family: @paint.Family::Serif, }
+}
+
+///|
 pub fn fade(c : @paint.Color, alpha : Double) -> @paint.Color {
   let a = (c.a.to_double() * @emath.clamp(alpha, 0.0, 1.0) + 0.5).to_int()
   { ..c, a, }
