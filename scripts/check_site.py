@@ -48,8 +48,10 @@ def check_files():
     logo = read(DOCS / "assets" / "logo.svg")
     if "<svg" not in logo or "viewBox" not in logo:
         fail("logo.svg is not a standalone svg with a viewBox")
-    if "<rect" in logo and "x=\"8\"" in logo:
-        fail("logo.svg still looks like the old boxed mark")
+    if logo.count("<rect") != 2 or "mng-frame" not in logo:
+        fail("logo.svg must draw the gradient frame and the baseline capsule")
+    if 'rx="2.4"' not in logo or "linearGradient" not in logo:
+        fail("logo.svg: baseline capsule or frame gradient missing")
 
 
 def check_page(name):
@@ -134,7 +136,7 @@ def check_chrome():
         "EXHIBITS", "\u9875\u9762", "REPOSITORY", "\u4ed3\u5e93",
         "\"system\"", "\"light\"", "\"dark\"", "\"scheduled\"",
         "fn draw_header", "fn draw_env", "fn draw_footer", "fn draw_rail",
-        "fn draw_mark", "arc_stroke", "env\\ttoggle", "mode\\t", "tz\\t",
+        "fn draw_mark", "mark_frame_color", "mark_bar", "env\\ttoggle", "mode\\t", "tz\\t",
         "actions", "set_line",
     ]:
         if needle not in chrome:

@@ -217,19 +217,16 @@ pub fn ChromeState::take(self : ChromeState) -> String {
 // ---------------------------------------------------------------------------
 
 ///|
-let brand_accent : @paint.Color = @paint.Color::rgb(232, 84, 42)
+let mark_vermilion : @paint.Color = @paint.Color::rgb(255, 91, 46)
 
 ///|
-let brand_gold : @paint.Color = @paint.Color::rgb(230, 162, 58)
+let mark_gold : @paint.Color = @paint.Color::rgb(239, 176, 60)
 
 ///|
-let brand_teal : @paint.Color = @paint.Color::rgb(35, 158, 145)
+let mark_teal : @paint.Color = @paint.Color::rgb(35, 169, 154)
 
 ///|
-let brand_cursor : @paint.Color = @paint.Color::rgb(240, 102, 47)
-
-///|
-let brand_halo : @paint.Color = @paint.Color::rgb(255, 246, 232)
+let mark_bar : @paint.Color = @paint.Color::rgb(232, 83, 42)
 
 ///|
 fn accent_ink(look : Look) -> @paint.Color {
@@ -255,47 +252,100 @@ fn strong_line(look : Look) -> @paint.Stroke {
 }
 
 ///|
-/// The loop-and-cursor mark, redrawn as vector shapes: an open gradient ring
-/// with the pointer arrow sitting in the gap. Coordinates follow the 64-unit
-/// master artwork, scaled into the given square.
-fn draw_mark(ui : @ctx.Ui, rect : @emath.Rect, _look : Look) -> Unit {
-  let mark = rect.width()
-  let cx = rect.centre().x
-  let cy = rect.centre().y
-  let r = mark * 0.34
-  let width = mark * 0.1
-  arc_stroke(ui, cx, cy, r, 0.5236, 2.15, width, brand_teal)
-  arc_stroke(ui, cx, cy, r, 2.15, 3.85, width, brand_gold)
-  arc_stroke(ui, cx, cy, r, 3.85, 5.7596, width, brand_accent)
-  let source : Array[(Double, Double)] = [
-    (36.2, 22.2),
-    (54.2, 31.4),
-    (54.9, 32.6),
-    (54.2, 33.9),
-    (46.2, 38.2),
-    (50.6, 46.8),
-    (49.9, 48.9),
-    (45.2, 51.4),
-    (43.2, 50.8),
-    (38.4, 42.4),
-    (32.4, 47.4),
-    (30.8, 46.6),
-    (30.4, 26.6),
-  ]
-  let pts : Array[@emath.Vec2] = []
-  for pt in source {
-    pts.push({
-      x: rect.min.x + pt.0 / 64.0 * mark,
-      y: rect.min.y + pt.1 / 64.0 * mark,
-    })
+fn mark_frame_color(t : Double) -> @paint.Color {
+  if t < 0.52 {
+    @paint.Color::lerp(mark_vermilion, mark_gold, t / 0.52)
+  } else {
+    @paint.Color::lerp(mark_gold, mark_teal, (t - 0.52) / 0.48)
   }
+}
+
+///|
+fn push_mark_point(pts : Array[@emath.Vec2], x : Double, y : Double) -> Unit {
+  pts.push({ x, y, })
+}
+
+///|
+/// The interface-frame mark: a hollow rounded screen with an open gradient
+/// stroke and a detached capsule baseline beneath it. The silhouette follows
+/// the 64-unit master artwork scaled into the given square, and the page shows
+/// through the open centre.
+fn draw_mark(ui : @ctx.Ui, rect : @emath.Rect, _look : Look) -> Unit {
+  let s = rect.width() / 64.0
+  let ox = rect.min.x
+  let oy = rect.min.y
+  let x = ox + 9.5 * s
+  let y = oy + 9.5 * s
+  let w = 45.0 * s
+  let h = 36.5 * s
+  let r = 8.6 * s
+  let half_pi = 1.5707963268
+  let pts : Array[@emath.Vec2] = []
+  // Top edge.
+  for i in 0..<=4 {
+    push_mark_point(pts, x + r + (w - 2.0 * r) * i.to_double() / 4.0, y)
+  }
+  // Top-right corner.
+  for i in 1..<=4 {
+    let a = -half_pi + half_pi * i.to_double() / 4.0
+    push_mark_point(pts, x + w - r + @math.cos(a) * r, y + r + @math.sin(a) * r)
+  }
+  // Right edge.
+  for i in 1..<=4 {
+    push_mark_point(pts, x + w, y + r + (h - 2.0 * r) * i.to_double() / 4.0)
+  }
+  // Bottom-right corner.
+  for i in 1..<=4 {
+    let a = half_pi * i.to_double() / 4.0
+    push_mark_point(
+      pts,
+      x + w - r + @math.cos(a) * r,
+      y + h - r + @math.sin(a) * r,
+    )
+  }
+  // Bottom edge, right to left.
+  for i in 1..<=4 {
+    push_mark_point(pts, x + w - r - (w - 2.0 * r) * i.to_double() / 4.0, y + h)
+  }
+  // Bottom-left corner.
+  for i in 1..<=4 {
+    let a = half_pi + half_pi * i.to_double() / 4.0
+    push_mark_point(pts, x + r + @math.cos(a) * r, y + h - r + @math.sin(a) * r)
+  }
+  // Left edge, bottom to top.
+  for i in 1..<=4 {
+    push_mark_point(pts, x, y + h - r - (h - 2.0 * r) * i.to_double() / 4.0)
+  }
+  // Top-left corner.
+  for i in 1..<=4 {
+    let a = 2.0 * half_pi + half_pi * i.to_double() / 4.0
+    push_mark_point(pts, x + r + @math.cos(a) * r, y + r + @math.sin(a) * r)
+  }
+  // Each short perimeter segment carries the diagonal gradient colour sampled
+  // at its midpoint, approximating the SVG linearGradient stroke with shapes.
+  let n = pts.length()
+  let stroke_w = 4.8 * s
+  let gradient_span = 46.0 * 46.0 + 38.0 * 38.0
+  for i in 0..<n {
+    let a = pts[i]
+    let b = pts[(i + 1) % n]
+    let dx = b.x - a.x
+    let dy = b.y - a.y
+    if dx * dx + dy * dy > 0.0001 {
+      let mx = ((a.x + b.x) / 2.0 - ox) / s
+      let my = ((a.y + b.y) / 2.0 - oy) / s
+      let proj = ((mx - 9.0) * 46.0 + (my - 9.0) * 38.0) / gradient_span
+      let t = @emath.clamp(proj, 0.0, 1.0)
+      ui.painter().line(a, b, @paint.Stroke::new(stroke_w, mark_frame_color(t)))
+    }
+  }
+  // Detached baseline capsule.
   ui
   .painter()
-  .path(
-    pts,
-    closed=true,
-    fill=brand_cursor,
-    stroke=@paint.Stroke::new(mark * 0.034, brand_halo),
+  .rect(
+    rect_of(ox + 11.8 * s, oy + 51.0 * s, 40.4 * s, 4.8 * s),
+    fill=mark_bar,
+    corner=@paint.Corner::same(2.4 * s),
   )
 }
 
