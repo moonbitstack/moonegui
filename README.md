@@ -189,10 +189,11 @@ for round in 0..<2 {
 | Motion | `progress`, `spinner` |
 
 Every control takes the value it shows and returns the new value together with
-its `Response`. Every canvas on the documentation site is a live frame produced
-by this library compiled to JavaScript: the home operations desk, the three
-showcase exhibits, and the page chrome — header, section navigation,
-environment panel, footer and scroll rail.
+its `Response`. Every page of the documentation site is one full-viewport canvas
+drawn by this library compiled to JavaScript: header, section navigation,
+environment panel, footer, scroll rail, prose, code plates and the live
+exhibits all arrive as frames, and the host only rasterises draw commands and
+forwards browser events.
 
 ## Documentation
 

@@ -1,0 +1,13 @@
+H	Showcase · 04	展示 · 04
+D1	Input is the	输入就是
+D2	interface.	界面。
+P	Three exhibits drawn live by the library compiled to JavaScript. The page only rasterises the frame and routes pointer, wheel, keyboard and text events back into the engine.	三个展品由编译为 JavaScript 的本库实时绘制。页面只负责栅格化帧，并把指针、滚轮、键盘与文本事件送回引擎。
+S	Exhibits	展品	03	0
+S	Controls	控件	28	0
+S	Frame source	帧来源	LIVE	1
+C	TYPEWRITER
+C	WIDGET WALL
+C	SOURCE LAB
+XH	typewriter	EXHIBIT 01	Typewriter desk	打字机工作台	KEY HOLD	POINTER HOLD	PAPER FEED	Press and hold a key on your own keyboard, or press and hold a keycap with the pointer. The key stays down until released — including auto-repeat — and the hammer strikes the paper once per press.	按住自己键盘上的某个键，或用鼠标按住某个键帽。键位会一直保持按下直到松开——自动重复期间也一样——每次按下锤头在纸上敲出一个字符。	The paper roll feeds as lines grow: the feed value eases toward the newest line, and each fresh character is stamped with a short accent ring before settling into ink.	随着行数增加，纸卷不断送出：进纸值缓动追向最新一行，新字符先带一圈强调色敲击环，再落定为墨迹。
+XH	wall	EXHIBIT 02	Widget wall	控件墙	VIEW TREE	REBUILT / REUSED	SCROLL	More than two dozen controls live in one View tree: text roles, three buttons, badges, links, checkboxes, radios, switches, sliders, a drag value, combo, tabs, progress, spinner, edit, text area, list, table, grouped section and a scrolling surface.	二十多种控件共处一棵 View 树：多种文本角色、三种按钮、徽章、链接、复选框、单选框、开关、滑块、拖动数值、下拉框、页签、进度条、旋转指示、输入框、多行文本、列表、表格、折叠分组与滚动区域。	Every interaction rebuilds the tree from state and the interpreter replays unchanged cells; the bottom line reports the live rebuilt and reused counts for the frame you just touched.	每次交互都会从状态重建树，解释器回放未变化的单元；底部一行实时显示当前帧的重建与复用计数。
+XH	lab	EXHIBIT 03	Source lab	源码实验室	HTML SUBSET	VIEW DSL	EVENT PATCH	Type in the editor on the left: HTML elements from the supported subset are compiled into a View tree, or the indentation DSL builds the same constructors. The preview on the right is a live frame — click and type inside it and the event patches the tree back.	在左侧编辑器中输入：受支持的 HTML 子集元素会被编译成 View 树，缩进式 DSL 也能构造同样的节点。右侧预览是实时帧——直接在里面点击、输入，事件会回写到树上。	The status line under the preview reports the node count, how many nodes the interpreter rebuilt or reused this frame, and the last event value.	预览下方的状态行显示节点数、本帧解释器重建或复用的节点数，以及最近一次事件的值。

@@ -97,10 +97,43 @@ def page_blocks(text):
         yield text[: m.start(2)].count("\n") + 1, native, body
 
 
+def data_blocks(text):
+    """Code blocks from the engine content protocol (CB/CL/CE records)."""
+    lines = text.splitlines()
+    i = 0
+    n = len(lines)
+    while i < n:
+        parts = lines[i].split("\t")
+        if parts[0] == "CB" and len(parts) >= 2 and parts[1] in ("moonbit", "mbt"):
+            start = i + 1
+            code = []
+            i += 1
+            while i < n:
+                r = lines[i].split("\t")
+                if r[0] == "CL":
+                    val = r[1] if len(r) > 1 else ""
+                    code.append(
+                        val.replace("\\t", "\t").replace("\\n", "\n").replace("\\\\", "\\")
+                    )
+                    i += 1
+                elif r[0] == "CE":
+                    break
+                else:
+                    break
+            body = "\n".join(code)
+            if not CONFIG.match(body):
+                yield start, False, body + "\n"
+            continue
+        i += 1
+
+
 def blocks(path):
     text = path.read_text(encoding="utf-8")
     if path.suffix == ".html":
         yield from page_blocks(text)
+        return
+    if path.suffix == ".txt" and path.parent.name == "data":
+        yield from data_blocks(text)
         return
     for m in FENCE.finditer(text):
         if m.group(1) or "nocheck" in m.group(3):
@@ -164,7 +197,7 @@ def main():
         return 0
     subprocess.run([args.moon, "update"], cwd=ROOT, capture_output=True)
     aliases = packages(module, src, deps)
-    files = [Path(f) for f in args.files] or [ROOT / "README.md", *sorted((ROOT / "docs" / "skills").glob("*/SKILL.md")), *sorted((ROOT / "docs").glob("*.html"))]
+    files = [Path(f) for f in args.files] or [ROOT / "README.md", *sorted((ROOT / "docs" / "skills").glob("*/SKILL.md")), ROOT / "docs" / "data" / "guide.txt"]
     failed = 0
     for file in files:
         file = file if file.is_absolute() else ROOT / file

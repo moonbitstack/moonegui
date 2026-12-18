@@ -1,0 +1,146 @@
+H	Guide · 01	指南 · 01
+D1	Build a frame,	从一帧开始，
+D2	step by step.	逐步推进。
+P	Six short steps through the library: draw a first frame, wire controls, add the tree, tune the style, fold input and hand the frame to a host. Every snippet and its output is real.	用六步走完这个库：画第一帧、接上控件、引入树、调整样式、折叠输入并把帧交给宿主。每段代码与输出都是真实运行所得。
+S	Steps	步骤	06	0
+S	Packages	包	14	0
+S	Version	版本	v0.5.1	0
+C	L0 CALLS
+C	L1 TREE
+C	HTML SUBSET
+C	HOSTS
+STEP	step-1	01	FIRST FRAME	Install, then draw one frame	安装，然后画出一帧
+P	Add the module to a MoonBit project with mooncakes. A frame is produced by handing a context a rectangle of screen, the events that arrived since the last frame, and a function that builds the controls inside it.	通过 mooncakes 把模块加入 MoonBit 项目。调用上下文时交出屏幕矩形、自上一帧以来的事件，以及一个在区域内构建控件的函数，就会得到一帧。
+CB	bash	install	1
+CL	moon add moonbitstack/moonegui
+CE
+CB	moonbit	first_frame.mbt	1
+CL	let rec = @back.Rec::new()
+CL	let ctx = @ctx.Ctx::new(rec)
+CL	let screen = @emath.Rect::of({ x: 0.0, y: 0.0 }, { x: 360.0, y: 180.0 })
+CL	let raw = @input.Raw::new(screen)
+CL	let out = ctx.run(raw, fn(ui) {
+CL	  @widget.heading(ui, "First frame") |> ignore
+CL	  @widget.label(ui, "A frame is a list of shapes.") |> ignore
+CL	})
+CL	println(out.shapes.length())
+CE
+OLBL	Real output	真实输出
+OB
+OL	2
+OE
+N	Why it returns shapes	为什么返回形状	The core never owns a window or a GPU context. It hands back a list of clipped shapes; the host decides where they go — a canvas, the document, a native surface or a text stream.	核心从不拥有窗口或 GPU 上下文，只交回一张带裁剪的形状表；由宿主决定它们画到哪里：canvas、文档、原生表面或文本流。
+STEP	step-2	02	CONTROLS	Widgets as calls	以调用写控件
+P	Every control takes the value it shows and returns the new value together with a Response. Nothing is registered and no callback is stored: the reaction sits directly below the call.	每个控件接收它显示的值，并返回新值与 Response。没有注册，也不保存回调：对操作的反应就写在调用下方。
+CB	moonbit	account.mbt	1
+CL	fn account(ui : @ctx.Ui, name : String, remember : Bool) -> (String, Bool) {
+CL	  let name = @widget.edit(ui, name, hint="your name", width=220.0).0
+CL	  let remember = @widget.checkbox(ui, "Remember me", remember).0
+CL	  if @widget.button(ui, "Save").clicked {
+CL	    println("saved " + name)
+CL	  }
+CL	  (name, remember)
+CL	}
+CE
+CB	moonbit	use_account.mbt	1
+CL	let rec = @back.Rec::new()
+CL	let ctx = @ctx.Ctx::new(rec)
+CL	let screen = @emath.Rect::of({ x: 0.0, y: 0.0 }, { x: 360.0, y: 180.0 })
+CL	let mut name = "Ada"
+CL	let mut remember = true
+CL	let out = ctx.run(@input.Raw::new(screen), fn(ui) {
+CL	  let pair = account(ui, name, remember)
+CL	  name = pair.0
+CL	  remember = pair.1
+CL	})
+CL	println(name + " " + remember.to_string())
+CE
+OLBL	Real output	真实输出
+OB
+OL	Ada true
+OE
+P	A click is matched against the rectangles of the previous frame. The host therefore draws one frame after mounting an interface; every realistic host loop is already a continuous tick, so this only matters for tests and scripts.	点击会命中上一帧的矩形。因此宿主在挂载界面后先画一帧；真实的宿主循环本身就是连续 tick，这一点只对测试与脚本有影响。
+STEP	step-3	03	VIEW TREE	The same interface as data	把同一界面写成数据
+P	A View tree carries tags instead of closures, so one frame can be compared with the next. The interpreter draws the tree and returns what happened as values: Edited, Toggled, Moved, Chosen, Opened, Clicked.	View 树携带 tag 而不是闭包，因此一帧可以与下一帧比较。解释器绘制这棵树，并以值的形式返回发生的事：Edited、Toggled、Moved、Chosen、Opened、Clicked。
+CB	moonbit	same_tree.mbt	1
+CL	let calls = @view.column([
+CL	  @view.heading("Account"),
+CL	  @view.button("Save", @view.Tag::new(1)),
+CL	])
+CL	let parsed = @view.from_html(
+CL	  "<section><h1>Account</h1><button data-tag='1'>Save</button></section>",
+CL	)
+CL	println(calls == parsed)
+CE
+OLBL	Real output	真实输出
+OB
+OL	true
+OE
+P	The HTML frontend compiles a small HTML plus CSS subset straight into this tree — no DOM is built. Buttons, checkboxes, text fields, sliders, rows, headings, paragraphs and rules map onto the same View constructors used above.	HTML 前端把一小套 HTML 加 CSS 子集直接编译成这棵树——不构建 DOM。按钮、复选框、文本框、滑块、行、标题、段落与分隔线都映射到上面同样的 View 构造器。
+CB	moonbit	incremental.mbt	1
+CL	let view = @view.from_html(
+CL	  "<section><h1>Live</h1><button data-tag='7'>Run</button></section>",
+CL	)
+CL	let interp = @view.Interp::with_seed("guide")
+CL	let ctx = @ctx.Ctx::new(@back.Rec::new())
+CL	let screen = @emath.Rect::of({ x: 0.0, y: 0.0 }, { x: 320.0, y: 160.0 })
+CL	for round in 0..<2 {
+CL	  let _ = ctx.run(@input.Raw::new(screen), fn(ui) {
+CL	    interp.show_at(ui, screen, [view])
+CL	  })
+CL	  println(
+CL	    "rebuilt=" +
+CL	    interp.rebuilt().to_string() +
+CL	    " reused=" +
+CL	    interp.reused().to_string(),
+CL	  )
+CL	}
+CE
+OLBL	Real output	真实输出
+OB
+OL	rebuilt=3 reused=0
+OL	rebuilt=0 reused=1
+OE
+N	Try it live	在线体验	The source lab on the showcase page runs this compiler and interpreter against the current build; edit the HTML or DSL and click inside the preview.	展示页的源码实验室会用当前构建运行这套编译器与解释器；编辑 HTML 或 DSL 后直接在预览里点击即可。
+A	showcase.html#lab	Open the source lab	打开源码实验室
+STEP	step-4	04	LAYOUT & STYLE	Layout, style, memory	布局、样式与记忆
+P	Rows, columns, grids and flows measure children before drawing them. A Style value decides every colour, spacing and corner in the frame; change the look by handing the context another Style, never by passing colours into individual controls.	行、列、网格与流会在绘制前测量子节点。一个 Style 值决定整帧的颜色、间距与圆角；要换外观，只需给上下文换一份 Style，而不是逐个控件传颜色。
+CB	moonbit	style.mbt	1
+CL	let tuned : @ctx.Style = {
+CL	  ..@ctx.light,
+CL	  corner: 2.0,
+CL	  spacing: { x: 10.0, y: 8.0 },
+CL	  accent: @paint.Color::rgb(207, 74, 32),
+CL	}
+CL	let ctx = @ctx.Ctx::new(@back.Rec::new(), style=tuned)
+CL	println(ctx.style().corner.to_string())
+CE
+OLBL	Real output	真实输出
+OB
+OL	2
+OE
+P	The context also holds frame memory: which widget has focus, which one the pointer is dragging, caret positions and one value per id. Widgets themselves hold no state; a scroll offset, a folded section or an open combo belongs to the caller.	上下文还保存帧记忆：哪个控件持有焦点、指针正在拖动哪个控件、光标位置与每个 id 的一个值。控件自身不持状态；滚动偏移、折叠区或展开的下拉框都属于调用方。
+STEP	step-5	05	INPUT	Pointer, keys and text	指针、键盘与文本
+P	Raw events are folded once per frame into the state widgets ask questions of: pointer position, press and release edges, dragged widget, typed text, pasted text and held keys. The typewriter on the showcase page reads the same event stream: pointer down on a key and key down from the keyboard both keep a key pressed until its release.	原始事件每帧只折叠一次，形成控件提问所用的状态：指针位置、按下与松开边沿、正在拖动的控件、输入文本、粘贴文本与按住的键。展示页的打字机读取同一事件流：鼠标按在键位或键盘按下都会让键保持按下，直到释放。
+N	Same engine, no rewrite	同一引擎，无需重写	Every page of this site is one full-viewport canvas — header, navigation, environment panel, footer, scroll rail, prose, code plates and the live exhibits — returned by this library compiled to JavaScript; the page only rasterises the frame's draw commands and forwards browser events.	本站的每一页都是一整块全视口画布——顶栏、导航、环境面板、页脚、滚动轨、正文、代码板与实时展品——都是本库编译到 JavaScript 后返回的帧；页面只负责把帧里的绘制命令栅格化并转发浏览器事件。
+STEP	step-6	06	HOSTING	Hand a frame to a host	把帧交给宿主
+P	To hand a frame to the unified surface protocol, convert the output into a Frame carrying draw commands. The same conversion feeds canvas painting, HTML elements, SVG output, headless buffers and native windows.	若要把帧交给统一的表面协议，把输出转换成携带绘制命令的 Frame。同一转换可驱动 canvas 绘制、HTML 元素、SVG 输出、无头缓冲与原生窗口。
+CB	moonbit	host.mbt	1
+CL	let ctx = @ctx.Ctx::new(@back.Rec::new())
+CL	let screen = @emath.Rect::of({ x: 0.0, y: 0.0 }, { x: 320.0, y: 180.0 })
+CL	let out = ctx.run(@input.Raw::new(screen), fn(ui) {
+CL	  @widget.label(ui, "surf") |> ignore
+CL	})
+CL	let frame = @surf.output_to_frame(
+CL	  out,
+CL	  @spec.Viewport::new(320.0, 180.0),
+CL	  background=@surf.color_to_rgba(@ctx.light.background),
+CL	)
+CL	println(frame.draw.length() > 0)
+CE
+OLBL	Real output	真实输出
+OB
+OL	true
+OE
+P	Text measurement is the only thing a host must provide that is not drawing: measure a string, a prefix that fits, and a line height. Everything else — layout, hit testing, focus, the tree comparison — is shared above the backend line.	宿主唯一必须提供而又不属于绘制的能力是文本测量：测量整串、测量能放下的前缀以及行高。其余一切——布局、命中测试、焦点与树比较——都位于后端契约之上并共享。
+A	api.html	Browse every package in the API reference	在 API 参考中浏览全部包

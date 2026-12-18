@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Showcase — moonegui</title>
-<meta name="description" content="Three live exhibits built with moonegui: a typewriter desk driven by keyboard and pointer holds, a wall of dozens of controls, and a live HTML/DSL source lab.">
+<meta name="description" content="Three live exhibits built with moonegui: a typewriter desk driven by keyboard and pointer holds, a wall of 24+ controls, and a live HTML/DSL source lab.">
 <meta name="mng-stats" content="0.5.1|14|516|28">
 <meta name="theme-color" content="#f3efe6">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%20role='img'%20aria-label='moonegui'%3E%3Ctitle%3Emoonegui%3C/title%3E%3Cdefs%3E%3ClinearGradient%20id='mng-frame'%20x1='9'%20y1='9'%20x2='55'%20y2='47'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%23ff5b2e'/%3E%3Cstop%20offset='0.52'%20stop-color='%23efb03c'/%3E%3Cstop%20offset='1'%20stop-color='%2323a99a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='9.5'%20y='9.5'%20width='45'%20height='36.5'%20rx='8.6'%20fill='none'%20stroke='url(%23mng-frame)'%20stroke-width='4.8'/%3E%3Crect%20x='11.8'%20y='51'%20width='40.4'%20height='4.8'%20rx='2.4'%20fill='%23e8532a'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -15,128 +15,7 @@
 <script src="assets/site.js" defer></script>
 </head>
 <body>
-<a class="skip-link" href="#main" data-en="Skip to content" data-zh="跳到正文">Skip to content</a>
-<canvas class="mng-chrome mng-header" id="mng-header-canvas" data-scene="header" role="banner" aria-label="moonegui: sections, environment and language">moonegui — Home, Guide, API, Showcase; theme, time zone, language and GitHub</canvas>
-<canvas class="mng-chrome mng-env" id="mng-env-canvas" data-scene="env" role="dialog" aria-label="Environment: theme mode and time zone" hidden></canvas>
-<main id="main">
-  <section class="masthead">
-    <div class="wrap">
-      <div class="masthead-grid">
-        <div>
-          <span class="eyebrow" data-en="Showcase · 04" data-zh="展示 · 04">Showcase · 04</span>
-          <h1 class="display"><span data-en="Input is the" data-zh="输入就是"></span> <em data-en="interface." data-zh="界面。"></em></h1>
-          <p class="lede" data-en="Three exhibits drawn live by the library compiled to JavaScript. The page only rasterises the frame and routes pointer, wheel, keyboard and text events back into the engine." data-zh="三个展品由编译为 JavaScript 的本库实时绘制。页面只负责栅格化帧，并把指针、滚轮、键盘与文本事件送回引擎。">Three exhibits drawn live by the library compiled to JavaScript. The page only rasterises the frame and routes pointer, wheel, keyboard and text events back into the engine.</p>
-        </div>
-        <div class="masthead-side">
-          <div class="spec-list">
-            <div class="spec-cell"><span data-en="Exhibits" data-zh="展品">Exhibits</span><b>03</b></div>
-            <div class="spec-cell"><span data-en="Controls" data-zh="控件">Controls</span><b><span class="stat" data-stat="controls">28</span></b></div>
-            <div class="spec-cell"><span data-en="Frame source" data-zh="帧来源">Frame source</span><b class="accent">LIVE</b></div>
-          </div>
-          <div class="tag-row"><span class="chip accent">TYPEWRITER</span><span class="chip">WIDGET WALL</span><span class="chip">SOURCE LAB</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap">
-    <section class="exhibit reveal" id="typewriter">
-      <div class="exhibit-head">
-        <div>
-          <span class="eyebrow">EXHIBIT 01</span>
-          <h2 data-en="Typewriter desk" data-zh="打字机工作台">Typewriter desk</h2>
-          <div class="exhibit-meta">
-            <span class="chip"><b>KEY</b> HOLD</span>
-            <span class="chip"><b>POINTER</b> HOLD</span>
-            <span class="chip">PAPER FEED</span>
-          </div>
-        </div>
-        <div>
-          <p data-en="Press and hold a key on your own keyboard, or press and hold a keycap with the pointer. The key stays down until released — including auto-repeat — and the hammer strikes the paper once per press." data-zh="按住自己键盘上的某个键，或用鼠标按住某个键帽。键位会一直保持按下直到松开——自动重复期间也一样——每次按下锤头在纸上敲出一个字符。">Press and hold a key on your own keyboard, or press and hold a keycap with the pointer. The key stays down until released — including auto-repeat — and the hammer strikes the paper once per press.</p>
-          <p data-en="The paper roll feeds as lines grow: the feed value eases toward the newest line, and each fresh character is stamped with a short accent ring before settling into ink." data-zh="随着行数增加，纸卷不断送出：进纸值缓动追向最新一行，新字符先带一圈强调色敲击环，再落定为墨迹。">The paper roll feeds as lines grow: the feed value eases toward the newest line, and each fresh character is stamped with a short accent ring before settling into ink.</p>
-        </div>
-      </div>
-      <div class="stage-plate">
-        <div class="stage-bar"><span><b>SCENE 02</b> / TYPEWRITER DESK</span><span>INPUT + TIMING + PAPER</span></div>
-        <canvas id="typewriter-canvas" data-scene="typewriter" aria-label="Interactive typewriter desk drawn live by moonegui"></canvas>
-      </div>
-      <div class="engine-offline" data-en="Build docs/engine/moonegui.js to run this exhibit." data-zh="构建 docs/engine/moonegui.js 后即可运行此展品。">Build docs/engine/moonegui.js to run this exhibit.</div>
-    </section>
-
-    <section class="exhibit reveal" id="wall">
-      <div class="exhibit-head">
-        <div>
-          <span class="eyebrow">EXHIBIT 02</span>
-          <h2 data-en="Widget wall" data-zh="控件墙">Widget wall</h2>
-          <div class="exhibit-meta">
-            <span class="chip"><b>VIEW</b> TREE</span>
-            <span class="chip">REBUILT / REUSED</span>
-            <span class="chip">SCROLL</span>
-          </div>
-        </div>
-        <div>
-          <p data-en="More than two dozen controls live in one View tree: text roles, three buttons, badges, links, checkboxes, radios, switches, sliders, a drag value, combo, tabs, progress, spinner, edit, text area, list, table, grouped section and a scrolling surface." data-zh="二十多种控件共处一棵 View 树：多种文本角色、三种按钮、徽章、链接、复选框、单选框、开关、滑块、拖动数值、下拉框、页签、进度条、旋转指示、输入框、多行文本、列表、表格、折叠分组与滚动区域。">More than two dozen controls live in one View tree: text roles, three buttons, badges, links, checkboxes, radios, switches, sliders, a drag value, combo, tabs, progress, spinner, edit, text area, list, table, grouped section and a scrolling surface.</p>
-          <p data-en="Every interaction rebuilds the tree from state and the interpreter replays unchanged cells; the bottom line reports the live rebuilt and reused counts for the frame you just touched." data-zh="每次交互都会从状态重建树，解释器回放未变化的单元；底部一行实时显示当前帧的重建与复用计数。">Every interaction rebuilds the tree from state and the interpreter replays unchanged cells; the bottom line reports the live rebuilt and reused counts for the frame you just touched.</p>
-        </div>
-      </div>
-      <div class="stage-plate">
-        <div class="stage-bar"><span><b>SCENE 03</b> / WIDGET WALL</span><span>CONTROLS / WHEEL TO SCROLL</span></div>
-        <canvas id="wall-canvas" data-scene="wall" aria-label="Interactive widget wall drawn live by moonegui"></canvas>
-      </div>
-      <div class="engine-offline" data-en="Build docs/engine/moonegui.js to run this exhibit." data-zh="构建 docs/engine/moonegui.js 后即可运行此展品。">Build docs/engine/moonegui.js to run this exhibit.</div>
-    </section>
-
-    <section class="exhibit reveal" id="lab">
-      <div class="exhibit-head">
-        <div>
-          <span class="eyebrow">EXHIBIT 03</span>
-          <h2 data-en="Source lab" data-zh="源码实验室">Source lab</h2>
-          <div class="exhibit-meta">
-            <span class="chip"><b>HTML</b> SUBSET</span>
-            <span class="chip"><b>VIEW</b> DSL</span>
-            <span class="chip">EVENT PATCH</span>
-          </div>
-        </div>
-        <div>
-          <p data-en="Type in the editor on the left: HTML elements from the supported subset are compiled into a View tree, or the indentation DSL builds the same constructors. The preview on the right is a live frame — click and type inside it and the event patches the tree back." data-zh="在左侧编辑器中输入：受支持的 HTML 子集元素会被编译成 View 树，缩进式 DSL 也能构造同样的节点。右侧预览是实时帧——直接在里面点击、输入，事件会回写到树上。">Type in the editor on the left: HTML elements from the supported subset are compiled into a View tree, or the indentation DSL builds the same constructors. The preview on the right is a live frame — click and type inside it and the event patches the tree back.</p>
-          <p data-en="The status line under the preview reports the node count, how many nodes the interpreter rebuilt or reused this frame, and the last event value." data-zh="预览下方的状态行显示节点数、本帧解释器重建或复用的节点数，以及最近一次事件的值。">The status line under the preview reports the node count, how many nodes the interpreter rebuilt or reused this frame, and the last event value.</p>
-        </div>
-      </div>
-      <div class="lab-workspace">
-        <div class="lab-pane">
-          <div class="lab-bar">
-            <span class="bar-label" data-en="Source" data-zh="源码">Source</span>
-            <button class="lab-chip" type="button" data-lab-mode="html" data-lab-sample="html" aria-pressed="true">HTML SUBSET</button>
-            <button class="lab-chip" type="button" data-lab-mode="dsl" data-lab-sample="dsl" aria-pressed="false">VIEW DSL</button>
-          </div>
-          <textarea class="lab-editor" id="lab-source" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Live source editor">&lt;section&gt;
-  &lt;h1&gt;Live Frame&lt;/h1&gt;
-  &lt;p&gt;An HTML subset compiled to a View tree and drawn by the interpreter.&lt;/p&gt;
-  &lt;div style="flex-direction: row"&gt;
-    &lt;button class="accent" data-tag="10"&gt;Run&lt;/button&gt;
-    &lt;button data-tag="11"&gt;Hold&lt;/button&gt;
-    &lt;input type="checkbox" data-label="Auto" data-tag="12" checked /&gt;
-  &lt;/div&gt;
-  &lt;hr /&gt;
-  &lt;input type="text" value="Ada" placeholder="name" data-tag="13" /&gt;
-  &lt;input type="range" value="0.42" min="0" max="1" data-tag="14" /&gt;
-&lt;/section&gt;</textarea>
-          <div class="lab-foot"><span data-en="Edits compile on the next frame." data-zh="编辑内容在下一帧编译。">Edits compile on the next frame.</span><span>MODE · <b id="lab-mode-label">HTML SUBSET</b></span></div>
-        </div>
-        <div class="lab-pane">
-          <div class="lab-bar">
-            <span class="bar-label" data-en="Live preview" data-zh="实时预览">Live preview</span>
-            <span class="chip">VIEW -&gt; INTERP -&gt; FRAME</span>
-          </div>
-          <canvas id="lab-canvas" data-scene="lab" aria-label="Live View tree preview drawn by moonegui"></canvas>
-          <div class="lab-foot"><span data-en="Interact with controls inside the preview." data-zh="可以直接操作预览里的控件。">Interact with controls inside the preview.</span><span>REBUILT / REUSED</span></div>
-        </div>
-      </div>
-      <div class="engine-offline" data-en="Build docs/engine/moonegui.js to run the live preview." data-zh="构建 docs/engine/moonegui.js 后即可运行实时预览。">Build docs/engine/moonegui.js to run the live preview.</div>
-    </section>
-  </div>
-</main>
-<canvas class="mng-chrome mng-footer" id="mng-footer-canvas" data-scene="footer" role="contentinfo" aria-label="moonegui footer: exhibits and repository">moonegui — moonbitstack/moonegui, Apache-2.0</canvas>
-<canvas class="mng-chrome mng-rail" id="mng-rail-canvas" data-scene="rail" aria-hidden="true"></canvas>
+<canvas id="mng-app" data-scene="page-showcase" data-page="showcase" role="application" aria-label="Showcase — moonegui, drawn entirely by the moonegui engine">Showcase — moonegui — full page drawn by moonegui.</canvas>
+<noscript>Showcase — moonegui — enable JavaScript to draw this page with the moonegui engine.</noscript>
 </body>
 </html>

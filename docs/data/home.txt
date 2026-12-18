@@ -1,0 +1,37 @@
+H	Immediate-mode GUI · MoonBit	即时模式 GUI · MoonBit
+D1	A frame is a	一帧就是
+D2	function of state.	状态的函数。
+P	Draw the interface in one pass, read what the user did on the next line, then hand the frame to any backend: a canvas, HTML elements, a native window or a frame buffer.	一次遍历画出界面，下一行读取用户操作，再把这一帧交给任意后端：canvas、HTML 元素、原生窗口或帧缓冲。
+B	Read the guide	阅读指南	guide.html	1
+B	Open the showcase	打开展示页	showcase.html	0
+B	API reference	API 参考	api.html	2
+S	Version	版本	v0.5.1	0
+S	Packages	包	14	0
+S	API items	API 条目	516	1
+C	LIVE CANVAS
+C	28 CONTROLS
+C	VIEW TREE
+C	HTML SUBSET
+C	FRAMES
+FH	K	Three decisions	三个决定
+FH	T	No retained tree. No hidden loop. No single target.	没有保留树，没有隐藏循环，也不绑定单一目标。
+FH	P	Everything in this module follows from a small contract: widgets ask for what happened, a frame is a list of shapes, and a backend only has to measure text and draw five shapes.	这个模块的一切都来自一份很小的契约：控件询问发生了什么，一帧是一张形状表，后端只需测量文本并绘制五种形状。
+F	01	Immediate	即时	L0	A frame is a function.	一帧就是一个函数。	Time, input and repaint belong to the host. Between frames the core keeps only what must survive: focus, the dragged widget, caret positions and one value per id.	时间、输入与重绘属于宿主。帧与帧之间，核心只保留必须存活的东西：焦点、正在拖动的控件、光标位置与每个 id 的一个值。	Build a first frame →	绘制第一帧 →	guide.html#step-1	0
+F	02	Declarative	声明式	L1 TREE	One interface, two spellings.	同一界面，两种写法。	Write calls one line per control, or describe a View tree with a tag on each control. Both produce the same shapes; unchanged subtrees are replayed instead of built again.	可以一行一个控件地写调用，也可以用带 tag 的 View 树描述界面。两种写法产出相同形状；未变化的子树直接回放，无需重建。	Compare both forms →	比较两种写法 →	guide.html#step-3	1
+F	03	Portable	可移植	L2 HOSTS	One frame, every surface.	同一帧，任意表面。	Five shapes and twelve backend functions cover canvas painting, HTML elements, soft and GPU desktop windows, headless buffers, SVG and text cells.	五种形状与十二个后端函数即可覆盖 canvas 绘制、HTML 元素、软光栅与 GPU 桌面窗口、无头缓冲、SVG 与字符单元。	Hand a frame to a host →	把帧交给宿主 →	guide.html#step-6	2
+X	A	As calls	调用式	@ctx.Ui	Read top to bottom.	自上而下直接读。	The control answers where it is asked. A slider returns its new value, a button returns whether it was clicked, and the state stays in ordinary MoonBit variables.	在当前行就能得到控件的回答：滑块返回新值，按钮返回是否被点击，状态仍然放在普通的 MoonBit 变量里。
+XL	let level = @widget.slider(ui, level, width=180.0).0
+XL	if @widget.button(ui, "Save").clicked {
+XL	  println("saved at " + level.to_string())
+XL	}
+XE
+X	B	As a tree	树式	@view.View	Describe the data.	把界面写成数据。	A View tree is a value: strings, numbers, tags and child nodes. The interpreter compares it with the previous tree and replays whatever did not change.	View 树是一个值：字符串、数字、标签与子节点。解释器把它与上一帧比较，未变化的部分直接回放。
+XL	let page = @view.column([
+XL	  @view.slider(@view.Tag::new(1), level, width=180.0),
+XL	  @view.button("Save", @view.Tag::new(2)),
+XL	])
+XL	interp.show_at(ui, area, [page])
+XE
+E	EX 01	Typewriter desk	打字机工作台	Hold a key on your keyboard or with the pointer; the machine keeps it pressed until release and feeds the paper.	按住键盘或鼠标上的键位，打字机会保持按下直到松开，并让纸张逐步送出。	showcase.html#typewriter
+E	EX 02	Widget wall	控件墙	Over two dozen live controls in one view tree, with rebuilt and reused counts visible on the frame.	一棵 View 树里运行二十多种控件，并在帧上直接显示重建与复用计数。	showcase.html#wall
+E	EX 03	Source lab	源码实验室	Edit an HTML subset or a small View DSL, see the compiled tree drawn live, and watch every event patch it back.	编辑 HTML 子集或小型 View DSL，实时看到编译后的树，并观察每个事件如何回写。	showcase.html#lab

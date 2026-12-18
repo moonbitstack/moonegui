@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # Copyright 2026 Leo Cheng
 # SPDX-License-Identifier: Apache-2.0
-"""Generate docs/api.html from the template, interface files and doc comments, and
-refresh the statistics spans on every generated page."""
+"""Generate the API reference shell, its engine data file and the statistics
+metadata on every page from the interface files and doc comments."""
 
-import html
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "scripts" / "templates" / "api.template.html"
 OUT = ROOT / "docs" / "api.html"
+API_DATA = ROOT / "docs" / "data" / "api.txt"
 DOCS = ROOT / "docs"
 
 DECL_SRC = re.compile(
@@ -78,7 +78,6 @@ def parse_mbti(mbti_path: Path):
             i += 1
             continue
         block = [line]
-        # A type declaration opens a brace block that runs to its closing brace.
         if "{" in line and line.rstrip().split("{", 1)[1].strip() != "":
             depth = line.count("{") - line.count("}")
             while depth > 0 and i + 1 < n:
@@ -108,59 +107,13 @@ def collect_packages(mod_name: str):
             continue
         if rel == ".":
             pkg_name = mod_name
-            slug = "pkg-root"
         else:
             pkg_name = f"{mod_name}/{rel}"
-            slug = "pkg-" + rel.replace("/", "-")
         entries = parse_mbti(mbti)
         docs = collect_docs(mbti.parent)
-        packages.append((pkg_name, slug, entries, docs))
+        packages.append((pkg_name, entries, docs))
     packages.sort(key=lambda item: item[0])
     return packages
-
-
-def esc(text: str) -> str:
-    return html.escape(text, quote=False)
-
-
-def render_sections(packages):
-    parts = []
-    for pkg_name, slug, entries, docs in packages:
-        rows = []
-        for item in entries:
-            sig = esc("\n".join(item["lines"]))
-            doc = docs.get(item["key"], "")
-            doc_html = (
-                f'\n          <p class="decl-doc">{esc(doc)}</p>' if doc else ""
-            )
-            rows.append(
-                '        <div class="decl-row" data-pkg="'
-                + html.escape(pkg_name, quote=True)
-                + '">\n'
-                + '          <pre class="decl-sig" data-nocheck>'
-                + sig
-                + "</pre>"
-                + doc_html
-                + "\n        </div>"
-            )
-        parts.append(
-            f'      <section class="api-pkg" id="{slug}" data-pkg="{html.escape(pkg_name, quote=True)}">\n'
-            f'        <div class="api-pkg-head"><h2>{esc(pkg_name)}</h2><span class="pkg-count">{len(entries)} items</span></div>\n'
-            + "\n".join(rows)
-            + "\n      </section>"
-        )
-    return "\n".join(parts)
-
-
-def render_nav(packages):
-    links = []
-    for pkg_name, slug, entries, _docs in packages:
-        short = pkg_name.split("/")[-1]
-        links.append(
-            f'        <a class="pkg-link" href="#{slug}" title="{html.escape(pkg_name, quote=True)}">'
-            f"<span>{html.escape(short)}</span><b>{len(entries)}</b></a>"
-        )
-    return "\n".join(links)
 
 
 def count_controls(src: Path) -> int:
@@ -173,6 +126,44 @@ def count_controls(src: Path) -> int:
     return len(entry)
 
 
+def esc_field(text: str) -> str:
+    return (
+        text.replace("\\", "\\\\")
+        .replace("\t", "\\t")
+        .replace("\r", " ")
+        .replace("\n", "\\n")
+    )
+
+
+def write_api_data(version: str, packages, total_items: int):
+    lines = [
+        "H\tReference · 03\t参考 · 03",
+        "D1\tEvery package,\t每个包，",
+        "D2\tevery name.\t每个名字。",
+        (
+            "P\tGenerated from each package's interface file and doc comments, "
+            "in package groups. Public values, types, methods, traits and errors "
+            "in one searchable index."
+            "\t从每个包的接口文件与文档注释自动生成，按包分组。公开值、类型、方法、trait "
+            "与错误都汇总在同一份可搜索索引中。"
+        ),
+        f"S\tPackages\t包\t{len(packages)}\t0",
+        f"S\tAPI items\tAPI 条目\t{total_items}\t1",
+        f"S\tVersion\t版本\tv{version}\t0",
+        "C\tGENERATED",
+        f"C\t{len(packages)} PACKAGES",
+        "C\tFILTERABLE",
+    ]
+    for pkg_name, entries, docs in packages:
+        lines.append("PKG\t" + esc_field(pkg_name))
+        for item in entries:
+            sig = "\n".join(item["lines"])
+            doc = docs.get(item["key"], "")
+            lines.append("DECL\t" + esc_field(sig) + "\t" + esc_field(doc))
+    API_DATA.parent.mkdir(parents=True, exist_ok=True)
+    API_DATA.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
 def fill_stats(pages, version: str, pkg_count: int, decl_count: int, control_count: int):
     values = {
         "version": version,
@@ -180,19 +171,13 @@ def fill_stats(pages, version: str, pkg_count: int, decl_count: int, control_cou
         "decls": str(decl_count),
         "controls": str(control_count),
     }
+    stats = "|".join(
+        values[key] for key in ("version", "packages", "decls", "controls")
+    )
     for page in pages:
         if not page.exists():
             continue
         text = page.read_text(encoding="utf-8")
-        for key, value in values.items():
-            text = re.sub(
-                r'(<span class="stat" data-stat="' + re.escape(key) + r'">)[^<]*(</span>)',
-                rf"\g<1>{value}\g<2>",
-                text,
-            )
-        stats = "|".join(
-            values[key] for key in ("version", "packages", "decls", "controls")
-        )
         text = re.sub(
             r'(<meta name="mng-stats" content=")[^"]*(">)',
             rf"\g<1>{stats}\g<2>",
@@ -204,24 +189,25 @@ def fill_stats(pages, version: str, pkg_count: int, decl_count: int, control_cou
 def main():
     mod_name, version = read_meta()
     packages = collect_packages(mod_name)
-    total_items = sum(len(entries) for _, _, entries, _ in packages)
+    total_items = sum(len(entries) for _, entries, _ in packages)
     control_count = count_controls(ROOT / "src")
 
+    write_api_data(version, packages, total_items)
+
     template = TEMPLATE.read_text(encoding="utf-8")
-    template = template.replace("14 PACKAGES", "<!-- PKG_COUNT --> PACKAGES")
     out = (
-        template.replace("<!-- VERSION -->", version)
-        .replace("<!-- PKG_COUNT -->", str(len(packages)))
-        .replace("<!-- ITEM_COUNT -->", str(total_items))
-        .replace("<!-- PKG_NAV -->", render_nav(packages))
-        .replace("<!-- GENERATED_API -->", render_sections(packages))
+        template.replace("__VERSION__", version)
+        .replace("__PKG_COUNT__", str(len(packages)))
+        .replace("__ITEM_COUNT__", str(total_items))
     )
     OUT.write_text(out, encoding="utf-8", newline="\n")
 
     pages = sorted(DOCS.glob("*.html"))
     fill_stats(pages, version, len(packages), total_items, control_count)
     print(
-        f"wrote {OUT.relative_to(ROOT)} ({len(packages)} packages, {total_items} declarations, {control_count} control functions)"
+        f"wrote {OUT.relative_to(ROOT)} and {API_DATA.relative_to(ROOT)} "
+        f"({len(packages)} packages, {total_items} declarations, "
+        f"{control_count} control functions)"
     )
 
 
