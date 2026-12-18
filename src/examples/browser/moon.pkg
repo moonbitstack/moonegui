@@ -1,0 +1,27 @@
+// The browser host for the documentation site: compiles the real engine to
+// JavaScript and paints the `moonsurf.Frame` it returns on a 2D canvas.
+import {
+  "moonbitlang/core/math",
+  "moonbitlang/core/string",
+  "moonbitstack/moonegui/back",
+  "moonbitstack/moonegui/ctx",
+  "moonbitstack/moonegui/emath",
+  "moonbitstack/moonegui/hit",
+  "moonbitstack/moonegui/input",
+  "moonbitstack/moonegui/layout",
+  "moonbitstack/moonegui/paint",
+  "moonbitstack/moonegui/surf",
+  "moonbitstack/moonegui/text",
+  "moonbitstack/moonegui/view",
+  "moonbitstack/moonegui/widget",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonsurf/spec",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

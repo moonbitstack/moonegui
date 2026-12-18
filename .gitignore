@@ -5,3 +5,4 @@ _*
 target/
 screenshots/
 **/examples/*/pkg.generated.mbti
+docs/engine/

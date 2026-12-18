@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moonegui">
+  <title>moonegui</title>
+  <defs>
+    <linearGradient id="mng-loop" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff5b2e"/>
+      <stop offset="0.48" stop-color="#efb03c"/>
+      <stop offset="1" stop-color="#23a99a"/>
+    </linearGradient>
+    <linearGradient id="mng-cursor" x1="36" y1="24" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff6b3d"/>
+      <stop offset="1" stop-color="#e0952f"/>
+    </linearGradient>
+  </defs>
+  <path d="M49.5 20.6C45.2 13.2 38.2 9 30 9C16.4 9 8 19.4 8 32C8 44.6 16.4 55 30 55C38.2 55 45.2 50.8 49.5 43.4" fill="none" stroke="url(#mng-loop)" stroke-width="6.4" stroke-linecap="round"/>
+  <path d="M36.2 22.2L54.2 31.4C55.2 31.9 55.2 33.3 54.2 33.9L46.2 38.2L50.6 46.8C51 47.6 50.6 48.5 49.9 48.9L45.2 51.4C44.5 51.8 43.6 51.5 43.2 50.8L38.4 42.4L32.4 47.4C31.7 47.9 30.8 47.4 30.8 46.6L30.4 26.6C30.4 25.4 31.6 24.6 32.7 25.1Z" fill="url(#mng-cursor)" stroke="#fff6e8" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

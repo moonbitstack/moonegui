@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonegui — immediate-mode interfaces for MoonBit</title>
+<meta name="description" content="moonegui is an immediate-mode GUI library for MoonBit: draw a frame as a function of state, receive a list of shapes, and render it on a canvas, HTML, or a native window.">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%20role='img'%20aria-label='moonegui'%3E%3Ctitle%3Emoonegui%3C/title%3E%3Cdefs%3E%3ClinearGradient%20id='mng-loop'%20x1='8'%20y1='10'%20x2='56'%20y2='54'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%23ff5b2e'/%3E%3Cstop%20offset='0.48'%20stop-color='%23efb03c'/%3E%3Cstop%20offset='1'%20stop-color='%2323a99a'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='mng-cursor'%20x1='36'%20y1='24'%20x2='52'%20y2='48'%20gradientUnits='userSpaceOnUse'%3E%3Cstop%20offset='0'%20stop-color='%23ff6b3d'/%3E%3Cstop%20offset='1'%20stop-color='%23e0952f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d='M49.5%2020.6C45.2%2013.2%2038.2%209%2030%209C16.4%209%208%2019.4%208%2032C8%2044.6%2016.4%2055%2030%2055C38.2%2055%2045.2%2050.8%2049.5%2043.4'%20fill='none'%20stroke='url(%23mng-loop)'%20stroke-width='6.4'%20stroke-linecap='round'/%3E%3Cpath%20d='M36.2%2022.2L54.2%2031.4C55.2%2031.9%2055.2%2033.3%2054.2%2033.9L46.2%2038.2L50.6%2046.8C51%2047.6%2050.6%2048.5%2049.9%2048.9L45.2%2051.4C44.5%2051.8%2043.6%2051.5%2043.2%2050.8L38.4%2042.4L32.4%2047.4C31.7%2047.9%2030.8%2047.4%2030.8%2046.6L30.4%2026.6C30.4%2025.4%2031.6%2024.6%2032.7%2025.1Z'%20fill='url(%23mng-cursor)'%20stroke='%23fff6e8'%20stroke-width='2.2'%20stroke-linejoin='round'%20paint-order='stroke'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-en="Skip to content" data-zh="跳到正文">Skip to content</a>
+<header class="shell">
+  <div class="shell-in">
+    <a class="brand" href="index.html" aria-label="moonegui home">
+      <img src="assets/logo.svg" alt="" width="30" height="30">
+      <span class="brand-word">
+        <b>moonegui</b>
+        <small data-en="Immediate-mode UI for MoonBit" data-zh="MoonBit 即时模式界面">Immediate-mode UI for MoonBit</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Site sections">
+      <a href="index.html" aria-current="page"><i>01</i><span data-en="Home" data-zh="主页">Home</span></a>
+      <a href="guide.html"><i>02</i><span data-en="Guide" data-zh="指南">Guide</span></a>
+      <a href="api.html"><i>03</i><span data-en="API" data-zh="API">API</span></a>
+      <a href="showcase.html"><i>04</i><span data-en="Showcase" data-zh="展示">Showcase</span></a>
+    </nav>
+    <div class="shell-tools">
+      <div class="env-wrap">
+        <button class="tool-btn env-toggle" id="env-toggle" type="button" aria-expanded="false" aria-controls="env-panel" aria-label="Theme and time zone">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.4v1.6M8 13v1.6M1.4 8H3M13 8h1.6M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M12.7 3.3l-1.1 1.1M4.4 11.6l-1.1 1.1"/></svg>
+          <span class="env-word" data-en="Env" data-zh="环境">Env</span>
+          <em id="env-mode-label">AUTO</em>
+        </button>
+        <div class="env-panel" id="env-panel" hidden>
+          <div class="env-head"><span data-en="Environment" data-zh="显示环境">Environment</span><span>04-STATE</span></div>
+          <div class="env-grid" role="group" aria-label="Theme mode">
+            <button class="env-mode" type="button" data-theme-mode="system" aria-pressed="true">AUTO</button>
+            <button class="env-mode" type="button" data-theme-mode="light" aria-pressed="false" data-en="LIGHT" data-zh="浅色">LIGHT</button>
+            <button class="env-mode" type="button" data-theme-mode="dark" aria-pressed="false" data-en="DARK" data-zh="深色">DARK</button>
+            <button class="env-mode" type="button" data-theme-mode="scheduled" aria-pressed="false" data-en="SCHED" data-zh="定时">SCHED</button>
+          </div>
+          <div class="env-row">
+            <label for="env-tz" data-en="Time zone" data-zh="时区">Time zone</label>
+            <span class="select-wrap"><select id="env-tz" aria-label="IANA time zone"></select></span>
+          </div>
+          <div class="env-foot"><span data-en="Scheduled 07:00–19:00" data-zh="定时 07:00–19:00">Scheduled 07:00–19:00</span><b id="env-clock">--:--</b></div>
+        </div>
+      </div>
+      <button class="tool-btn lang-btn" id="lang-btn" type="button" aria-label="切换到中文">中文</button>
+      <a class="tool-btn icon-only" href="https://github.com/moonbitstack/moonegui" aria-label="moonegui on GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="masthead home-masthead">
+    <div class="wrap">
+      <div class="masthead-grid">
+        <div>
+          <span class="eyebrow" data-en="Immediate-mode GUI · MoonBit" data-zh="即时模式 GUI · MoonBit">Immediate-mode GUI · MoonBit</span>
+          <h1 class="display"><span data-en="A frame is a" data-zh="一帧就是"></span> <em data-en="function of state." data-zh="状态的函数。"></em></h1>
+          <p class="lede" data-en="Draw the interface in one pass, read what the user did on the next line, then hand the frame to any backend: a canvas, HTML elements, a native window or a frame buffer." data-zh="一次遍历画出界面，下一行读取用户操作，再把这一帧交给任意后端：canvas、HTML 元素、原生窗口或帧缓冲。">Draw the interface in one pass, read what the user did on the next line, then hand the frame to any backend: a canvas, HTML elements, a native window or a frame buffer.</p>
+          <div class="home-actions">
+            <a class="btn accent" href="guide.html"><span data-en="Read the guide" data-zh="阅读指南">Read the guide</span></a>
+            <a class="btn" href="showcase.html"><span data-en="Open the showcase" data-zh="打开展示页">Open the showcase</span></a>
+            <a class="btn ghost" href="api.html"><span data-en="API reference" data-zh="API 参考">API reference</span></a>
+          </div>
+        </div>
+        <div class="masthead-side">
+          <div class="spec-list">
+            <div class="spec-cell"><span data-en="Version" data-zh="版本">Version</span><b>v<span class="stat" data-stat="version">0.5.1</span></b></div>
+            <div class="spec-cell"><span data-en="Packages" data-zh="包">Packages</span><b><span class="stat" data-stat="packages">14</span></b></div>
+            <div class="spec-cell"><span data-en="API items" data-zh="API 条目">API items</span><b class="accent"><span class="stat" data-stat="decls">516</span></b></div>
+          </div>
+          <div class="tag-row">
+            <span class="chip accent">LIVE CANVAS</span>
+            <span class="chip"><span class="stat" data-stat="controls">28</span> CONTROLS</span>
+            <span class="chip">VIEW TREE</span>
+            <span class="chip">HTML SUBSET</span>
+            <span class="chip">FRAMES</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="console-band" aria-label="Live operations desk">
+    <div class="console-cap">
+      <span><span class="dot"></span><span data-en="Live engine · this canvas runs a real frame loop" data-zh="实时引擎 · 这块画布运行着真实的帧循环">Live engine · this canvas runs a real frame loop</span></span>
+      <span>SCENE 01 / OPERATIONS DESK</span>
+    </div>
+    <div class="console-stage">
+      <canvas id="console-canvas" data-scene="home" aria-label="Interactive operations desk drawn live by moonegui"></canvas>
+    </div>
+    <div class="console-hint">
+      <span><b data-en="Pointer" data-zh="鼠标">Pointer</b> <span data-en="drag the slider, flip switches, click the typewriter keys." data-zh="拖动滑块、拨动开关、点击打字机键位。">drag the slider, flip switches, click the typewriter keys.</span></span>
+      <span><b data-en="Keys" data-zh="键盘">Keys</b> <span data-en="click the surface, then type into the name field or strike the paper." data-zh="点一下画布，然后在姓名字段输入或让纸面出字。">click the surface, then type into the name field or strike the paper.</span></span>
+    </div>
+    <div class="engine-offline" data-en="The live engine script has not been built for this preview. Run moon build --target js --release src/examples/browser and copy browser.js to docs/engine/moonegui.js." data-zh="实时引擎脚本尚未构建。请运行 moon build --target js --release src/examples/browser，并把 browser.js 复制到 docs/engine/moonegui.js。">The live engine script has not been built for this preview. Run moon build --target js --release src/examples/browser and copy browser.js to docs/engine/moonegui.js.</div>
+  </section>
+
+  <section class="home-features reveal">
+    <div class="wrap">
+      <div class="home-features-head">
+        <div>
+          <span class="eyebrow" data-en="Three decisions" data-zh="三个决定">Three decisions</span>
+          <h2 data-en="No retained tree. No hidden loop. No single target." data-zh="没有保留树，没有隐藏循环，也不绑定单一目标。">No retained tree. No hidden loop. No single target.</h2>
+        </div>
+        <p data-en="Everything in this module follows from a small contract: widgets ask for what happened, a frame is a list of shapes, and a backend only has to measure text and draw five shapes." data-zh="这个模块的一切都来自一份很小的契约：控件询问发生了什么，一帧是一张形状表，后端只需测量文本并绘制五种形状。">Everything in this module follows from a small contract: widgets ask for what happened, a frame is a list of shapes, and a backend only has to measure text and draw five shapes.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="plate corner-ticks feature-plate reveal">
+          <div class="plate-head"><span class="num">01</span><span data-en="Immediate" data-zh="即时">Immediate</span><span class="meta">L0</span></div>
+          <div class="plate-body">
+            <h3 data-en="A frame is a function." data-zh="一帧就是一个函数。">A frame is a function.</h3>
+            <p data-en="Time, input and repaint belong to the host. Between frames the core keeps only what must survive: focus, the dragged widget, caret positions and one value per id." data-zh="时间、输入与重绘属于宿主。帧与帧之间，核心只保留必须存活的东西：焦点、正在拖动的控件、光标位置与每个 id 的一个值。">Time, input and repaint belong to the host. Between frames the core keeps only what must survive: focus, the dragged widget, caret positions and one value per id.</p>
+            <div class="diagram" aria-hidden="true">
+              <svg viewBox="0 0 280 78" fill="none" stroke="currentColor" stroke-width="1.1">
+                <rect x="1" y="1" width="74" height="30" stroke="var(--line-strong)"/>
+                <rect x="103" y="1" width="74" height="30" stroke="var(--line-strong)"/>
+                <rect x="205" y="1" width="74" height="30" stroke="var(--accent)"/>
+                <text x="38" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--ink)" stroke="none">STATE</text>
+                <text x="140" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--ink)" stroke="none">FRAME</text>
+                <text x="242" y="20" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--accent)" stroke="none">SHAPES</text>
+                <path d="M75 16H100M177 16h25" stroke="var(--line-strong)"/>
+                <path d="M96 12l5 4-5 4M198 12l5 4-5 4" stroke="var(--line-strong)"/>
+                <path d="M140 32v14H38v26M38 46h210v12" stroke="var(--line)" stroke-dasharray="3 3"/>
+                <text x="8" y="70" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="var(--muted)" stroke="none">INPUT EVENTS FOLD ONCE PER FRAME</text>
+              </svg>
+            </div>
+            <a class="more" href="guide.html#step-1" data-en="Build a first frame →" data-zh="绘制第一帧 →">Build a first frame →</a>
+          </div>
+        </article>
+
+        <article class="plate corner-ticks feature-plate reveal">
+          <div class="plate-head"><span class="num">02</span><span data-en="Declarative" data-zh="声明式">Declarative</span><span class="meta">L1 TREE</span></div>
+          <div class="plate-body">
+            <h3 data-en="One interface, two spellings." data-zh="同一界面，两种写法。">One interface, two spellings.</h3>
+            <p data-en="Write calls one line per control, or describe a View tree with a tag on each control. Both produce the same shapes; unchanged subtrees are replayed instead of built again." data-zh="可以一行一个控件地写调用，也可以用带 tag 的 View 树描述界面。两种写法产出相同形状；未变化的子树直接回放，无需重建。">Write calls one line per control, or describe a View tree with a tag on each control. Both produce the same shapes; unchanged subtrees are replayed instead of built again.</p>
+            <div class="diagram" aria-hidden="true">
+              <svg viewBox="0 0 280 78" fill="none" stroke="currentColor" stroke-width="1.1">
+                <path d="M140 10v14M70 24v8M210 24v8M70 32h140" stroke="var(--line-strong)"/>
+                <rect x="26" y="40" width="92" height="24" stroke="var(--accent)"/>
+                <rect x="162" y="40" width="92" height="24" stroke="var(--line-strong)"/>
+                <text x="72" y="55" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--accent)" stroke="none">CALLS</text>
+                <text x="208" y="55" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--ink)" stroke="none">VIEW TREE</text>
+                <path d="M140 2l8 8-8 8-8-8z" stroke="var(--line-strong)"/>
+                <path d="M72 64v8M208 64v8M72 72h136" stroke="var(--line)" stroke-dasharray="3 3"/>
+                <text x="140" y="77" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--muted)" stroke="none">SAME SHAPES</text>
+              </svg>
+            </div>
+            <a class="more" href="guide.html#step-3" data-en="Compare both forms →" data-zh="比较两种写法 →">Compare both forms →</a>
+          </div>
+        </article>
+
+        <article class="plate corner-ticks feature-plate reveal">
+          <div class="plate-head"><span class="num">03</span><span data-en="Portable" data-zh="可移植">Portable</span><span class="meta">L2 HOSTS</span></div>
+          <div class="plate-body">
+            <h3 data-en="One frame, every surface." data-zh="同一帧，任意表面。">One frame, every surface.</h3>
+            <p data-en="Five shapes and twelve backend functions cover canvas painting, HTML elements, soft and GPU desktop windows, headless buffers, SVG and text cells." data-zh="五种形状与十二个后端函数即可覆盖 canvas 绘制、HTML 元素、软光栅与 GPU 桌面窗口、无头缓冲、SVG 与字符单元。">Five shapes and twelve backend functions cover canvas painting, HTML elements, soft and GPU desktop windows, headless buffers, SVG and text cells.</p>
+            <div class="diagram" aria-hidden="true">
+              <svg viewBox="0 0 280 78" fill="none" stroke="currentColor" stroke-width="1.1">
+                <rect x="94" y="26" width="92" height="26" stroke="var(--accent)"/>
+                <text x="140" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="var(--accent)" stroke="none">FRAME</text>
+                <path d="M140 26V12M140 52v14M94 39H56M186 39h38" stroke="var(--line-strong)"/>
+                <rect x="6" y="28" width="46" height="22" stroke="var(--line-strong)"/>
+                <rect x="228" y="28" width="46" height="22" stroke="var(--line-strong)"/>
+                <rect x="118" y="2" width="44" height="12" stroke="var(--line-strong)"/>
+                <rect x="118" y="64" width="44" height="12" stroke="var(--line-strong)"/>
+                <text x="29" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--ink)" stroke="none">CANVAS</text>
+                <text x="251" y="42" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--ink)" stroke="none">HTML</text>
+                <text x="140" y="11" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--ink)" stroke="none">WINDOW</text>
+                <text x="140" y="73" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="var(--ink)" stroke="none">BUFFER</text>
+              </svg>
+            </div>
+            <a class="more" href="guide.html#step-6" data-en="Hand a frame to a host →" data-zh="把帧交给宿主 →">Hand a frame to a host →</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="split-band">
+        <article class="plate corner-ticks ways-plate reveal">
+          <div class="plate-head"><span class="num">A</span><span data-en="As calls" data-zh="调用式">As calls</span><span class="meta">@ctx.Ui</span></div>
+          <div class="plate-body">
+            <h3 data-en="Read top to bottom." data-zh="自上而下直接读。">Read top to bottom.</h3>
+            <p data-en="The control answers where it is asked. A slider returns its new value, a button returns whether it was clicked, and the state stays in ordinary MoonBit variables." data-zh="在当前行就能得到控件的回答：滑块返回新值，按钮返回是否被点击，状态仍然放在普通的 MoonBit 变量里。">The control answers where it is asked. A slider returns its new value, a button returns whether it was clicked, and the state stays in ordinary MoonBit variables.</p>
+            <pre class="mini-code"><span class="tok-k">let</span> level = @widget.slider(ui, level, width=180.0).0
+<span class="tok-k">if</span> @widget.button(ui, <span class="tok-t">"Save"</span>).clicked {
+  println(<span class="tok-t">"saved at "</span> + level.to_string())
+}</pre>
+          </div>
+        </article>
+        <article class="plate corner-ticks ways-plate reveal">
+          <div class="plate-head"><span class="num">B</span><span data-en="As a tree" data-zh="树式">As a tree</span><span class="meta">@view.View</span></div>
+          <div class="plate-body">
+            <h3 data-en="Describe the data." data-zh="把界面写成数据。">Describe the data.</h3>
+            <p data-en="A View tree is a value: strings, numbers, tags and child nodes. The interpreter compares it with the previous tree and replays whatever did not change." data-zh="View 树是一个值：字符串、数字、标签与子节点。解释器把它与上一帧比较，未变化的部分直接回放。">A View tree is a value: strings, numbers, tags and child nodes. The interpreter compares it with the previous tree and replays whatever did not change.</p>
+            <pre class="mini-code"><span class="tok-k">let</span> page = @view.column([
+  @view.slider(@view.Tag::new(<span class="tok-t">1</span>), level, width=180.0),
+  @view.button(<span class="tok-t">"Save"</span>, @view.Tag::new(<span class="tok-t">2</span>)),
+])
+interp.show_at(ui, area, [page])</pre>
+          </div>
+        </article>
+      </div>
+
+      <div class="exhibits-strip">
+        <a class="exhibit-card reveal" href="showcase.html#typewriter">
+          <span class="idx">EX 01</span>
+          <h3 data-en="Typewriter desk" data-zh="打字机工作台">Typewriter desk</h3>
+          <p data-en="Hold a key on your keyboard or with the pointer; the machine keeps it pressed until release and feeds the paper." data-zh="按住键盘或鼠标上的键位，打字机会保持按下直到松开，并让纸张逐步送出。">Hold a key on your keyboard or with the pointer; the machine keeps it pressed until release and feeds the paper.</p>
+        </a>
+        <a class="exhibit-card reveal" href="showcase.html#wall">
+          <span class="idx">EX 02</span>
+          <h3 data-en="Widget wall" data-zh="控件墙">Widget wall</h3>
+          <p data-en="Over two dozen live controls in one view tree, with rebuilt and reused counts visible on the frame." data-zh="一棵 View 树里运行二十多种控件，并在帧上直接显示重建与复用计数。">Over two dozen live controls in one view tree, with rebuilt and reused counts visible on the frame.</p>
+        </a>
+        <a class="exhibit-card reveal" href="showcase.html#lab">
+          <span class="idx">EX 03</span>
+          <h3 data-en="Source lab" data-zh="源码实验室">Source lab</h3>
+          <p data-en="Edit an HTML subset or a small View DSL, see the compiled tree drawn live, and watch every event patch it back." data-zh="编辑 HTML 子集或小型 View DSL，实时看到编译后的树，并观察每个事件如何回写。">Edit an HTML subset or a small View DSL, see the compiled tree drawn live, and watch every event patch it back.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <div>
+          <b class="mono">moonbitstack/moonegui</b>
+          <p data-en="Immediate-mode graphical interfaces for MoonBit: one frame is one function of state, drawn as shapes any host can carry." data-zh="面向 MoonBit 的即时模式图形界面：一帧就是一个状态函数，输出任意宿主都能绘制的形状。">Immediate-mode graphical interfaces for MoonBit: one frame is one function of state, drawn as shapes any host can carry.</p>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h4 data-en="Exhibits" data-zh="页面">Exhibits</h4>
+        <ul>
+          <li><a href="index.html"><span data-en="Home · operations desk" data-zh="主页 · 操作台">Home · operations desk</span></a></li>
+          <li><a href="guide.html"><span data-en="Guide · build a frame" data-zh="指南 · 构建一帧">Guide · build a frame</span></a></li>
+          <li><a href="api.html"><span data-en="API · every package" data-zh="API · 全部包">API · every package</span></a></li>
+          <li><a href="showcase.html"><span data-en="Showcase · typewriter and lab" data-zh="展示 · 打字机与实验室">Showcase · typewriter and lab</span></a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4 data-en="Repository" data-zh="仓库">Repository</h4>
+        <ul>
+          <li><a href="https://github.com/moonbitstack/moonegui" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub · moonbitstack/moonegui</span></a></li>
+          <li><a href="https://mooncakes.io/docs/moonbitstack/moonegui" target="_blank" rel="noopener noreferrer">mooncakes.io/docs/moonbitstack/moonegui</a></li>
+          <li><a href="https://github.com/moonbitstack/moonegui/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>MOONEGUI · V <span class="stat" data-stat="version">0.5.1</span> · <span class="stat" data-stat="packages">14</span> PKGS · <span class="stat" data-stat="decls">516</span> DECLS</span>
+      <span><a href="https://github.com/moonbitstack/moonegui" target="_blank" rel="noopener noreferrer">github.com/moonbitstack/moonegui</a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
