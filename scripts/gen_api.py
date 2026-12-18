@@ -190,6 +190,14 @@ def fill_stats(pages, version: str, pkg_count: int, decl_count: int, control_cou
                 rf"\g<1>{value}\g<2>",
                 text,
             )
+        stats = "|".join(
+            values[key] for key in ("version", "packages", "decls", "controls")
+        )
+        text = re.sub(
+            r'(<meta name="mng-stats" content=")[^"]*(">)',
+            rf"\g<1>{stats}\g<2>",
+            text,
+        )
         page.write_text(text, encoding="utf-8", newline="\n")
 
 

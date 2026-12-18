@@ -40,7 +40,8 @@ def check_files():
     for rel in required:
         if not (DOCS / rel).is_file():
             fail(f"missing docs/{rel}")
-    for rel in ["scripts/gen_api.py", "scripts/check_snippets.py", "scripts/check_site.py",
+    for rel in ["src/examples/browser/chrome.mbt", "src/examples/browser/browser.mbt",
+                "scripts/gen_api.py", "scripts/check_snippets.py", "scripts/check_site.py",
                 ".github/workflows/docs.yml"]:
         if not (ROOT / rel).is_file():
             fail(f"missing {rel}")
@@ -70,23 +71,28 @@ def check_page(name):
             uri = m.group(1)
             if "xmlns='" not in uri:
                 fail(f"{name}: favicon data uri must include xmlns in single quotes")
-            if "xmlns=\"" in uri:
+            if 'xmlns="' in uri:
                 fail(f"{name}: favicon data uri must use single quotes")
-    for href in ["index.html", "guide.html", "api.html", "showcase.html",
-                 "https://github.com/moonbitstack/moonegui"]:
-        if f'href="{href}"' not in text:
-            fail(f"{name}: missing link to {href}")
-    head, _, tail = text.partition("</header>")
-    if "https://github.com/moonbitstack/moonegui" not in head:
-        fail(f"{name}: header needs a GitHub entry")
-    if "https://github.com/moonbitstack/moonegui" not in tail:
-        fail(f"{name}: footer needs a GitHub entry")
-    if 'src="assets/logo.svg"' not in text:
-        fail(f"{name}: header or footer does not use assets/logo.svg")
+    # Chrome is drawn by the engine: no static header/footer/nav markup.
+    if re.search(r"<header\b", text) or re.search(r"<footer\b", text):
+        fail(f"{name}: header/footer must be moonegui-drawn canvases, not HTML elements")
+    for forbidden in ['class="shell"', 'class="site-foot"', 'class="env-panel"', 'class="page-rail"', 'class="tool-btn"']:
+        if forbidden in text:
+            fail(f"{name}: static chrome markup {forbidden} remains")
+    for scene, cid in [
+        ("header", "mng-header-canvas"),
+        ("env", "mng-env-canvas"),
+        ("footer", "mng-footer-canvas"),
+        ("rail", "mng-rail-canvas"),
+    ]:
+        if f'data-scene="{scene}"' not in text or f'id="{cid}"' not in text:
+            fail(f"{name}: missing engine-drawn chrome canvas {cid} (scene {scene})")
+    if 'id="main"' not in text:
+        fail(f"{name}: missing main landmark")
+    if 'class="skip-link" href="#main"' not in text:
+        fail(f"{name}: missing skip link to main")
     if "data-en=" not in text or "data-zh=" not in text:
-        fail(f"{name}: missing bilingual text attributes")
-    if 'class="env-mode"' not in text or 'id="env-tz"' not in text:
-        fail(f"{name}: missing 4-state theme and timezone controls")
+        fail(f"{name}: missing bilingual body attributes")
     if 'src="assets/site.js"' not in text or 'href="assets/site.css"' not in text:
         fail(f"{name}: missing site stylesheet or behaviour script")
     # internal anchors and relative links
@@ -96,20 +102,53 @@ def check_page(name):
         if href.startswith("#"):
             target = name
             anchor = href[1:]
+            target_text = text
         else:
             target, _, anchor = href.partition("#")
             target_path = DOCS / target
             if not target_path.is_file():
                 fail(f"{name}: broken link {href}")
                 continue
-            target_text = text if target == name else read(target_path)
-        if anchor and target in PAGE_NAMES or anchor and target.endswith(".html"):
-            target_text = text if target == name else read(DOCS / target)
-            if f'id="{anchor}"' not in target_text:
-                fail(f"{name}: missing anchor #{anchor} in {target}")
+            target_text = read(target_path)
+        if anchor and anchor not in re.findall(r'id="([^"]+)"', target_text):
+            fail(f"{name}: missing anchor #{anchor} in {target}")
     # no emoji in the page
     for m in re.finditer(r"[\U0001F000-\U0001FAFF\u2600-\u26FF]", text):
         fail(f"{name}: contains emoji {m.group(0)!r}")
+        break
+
+
+def check_chrome():
+    chrome = read(ROOT / "src" / "examples" / "browser" / "chrome.mbt")
+    browser = read(ROOT / "src" / "examples" / "browser" / "browser.mbt")
+    host = read(ROOT / "src" / "examples" / "browser" / "host.mbt")
+    for needle in [
+        "index.html", "guide.html", "api.html", "showcase.html",
+        "https://github.com/moonbitstack/moonegui",
+        "https://github.com/moonbitstack/moonegui/blob/master/LICENSE",
+        "https://mooncakes.io/docs/moonbitstack/moonegui",
+        "Home", "Guide", "API", "Showcase",
+        "\u4e3b\u9875", "\u6307\u5357", "\u5c55\u793a",
+        "ENVIRONMENT", "\u663e\u793a\u73af\u5883",
+        "TIME ZONE", "\u65f6\u533a",
+        "EXHIBITS", "\u9875\u9762", "REPOSITORY", "\u4ed3\u5e93",
+        "\"system\"", "\"light\"", "\"dark\"", "\"scheduled\"",
+        "fn draw_header", "fn draw_env", "fn draw_footer", "fn draw_rail",
+        "fn draw_mark", "arc_stroke", "env\\ttoggle", "mode\\t", "tz\\t",
+        "actions", "set_line",
+    ]:
+        if needle not in chrome:
+            fail(f"chrome.mbt: missing {needle!r}")
+    for export in ["set_chrome", "set_zones", "set_rail", "take_actions", "hot"]:
+        if f'#export_name("{export}")' not in browser:
+            fail(f"browser.mbt: missing export {export}")
+    for scene in ["HeaderScene", "EnvScene", "FooterScene", "RailScene"]:
+        if scene not in browser:
+            fail(f"browser.mbt: missing chrome scene {scene}")
+    if "js_clear" not in host or "clearRect" not in host:
+        fail("host.mbt: transparent chrome canvases need clearRect on a clear background")
+    for m in re.finditer(r"[\U0001F000-\U0001FAFF\u2600-\u26FF]", chrome):
+        fail(f"chrome.mbt: contains emoji {m.group(0)!r}")
         break
 
 
@@ -150,6 +189,18 @@ def check_css():
         fail("site.css: missing reduced-motion handling")
     if "::-webkit-scrollbar" not in css:
         fail("site.css: custom webkit scrollbars missing")
+    for sel in [".mng-chrome", ".mng-header", ".mng-env", ".mng-footer", ".mng-rail", ".mng-env[hidden]"]:
+        if sel not in css:
+            fail(f"site.css: missing engine-chrome rule {sel}")
+    if "width: 100vw" not in css:
+        fail("site.css: chrome canvases must run full viewport width")
+    if "padding-top: var(--topbar-h)" not in css:
+        fail("site.css: body must reserve the fixed header height")
+    for leftover in [".page-rail", ".site-foot", ".shell-in", ".foot-grid", ".brand-word", ".env-panel"]:
+        if leftover in css:
+            fail(f"site.css: old HTML chrome selector {leftover} remains")
+    if "scrollbar-width: none" not in css:
+        fail("site.css: page scrollbar fallback must stay gutterless")
     if "scrollbar-width" not in css or "scrollbar-color" not in css:
         fail("site.css: standard scrollbar fallbacks missing")
     # Standard scrollbar properties only inside @supports not selector(...).
@@ -190,23 +241,37 @@ def check_js():
     js = read(DOCS / "assets" / "site.js")
     for needle in [
         "prefers-color-scheme: dark",
-        "site.js" if False else "sessionStorage",
+        "sessionStorage",
         "Intl.DateTimeFormat",
         "supportedValuesOf",
         "navigator.languages",
         "indexOf(\"zh\")",
         "dragstart",
         "toLowerCase() !== \"a\"",
-        "page-rail",
         "engine/moonegui.js",
         "set_source",
         "push_event",
+        "set_chrome",
+        "set_zones",
+        "set_rail",
+        "take_actions",
+        "mng-header-canvas",
+        "mng-rail-canvas",
+        "data-scene",
+        '"header"',
+        '"env"',
+        '"footer"',
+        '"rail"',
+        "mng-stats",
     ]:
         if needle not in js:
             fail(f"site.js: missing behaviour token {needle!r}")
+    for forbidden in ["#env-tz", "#env-toggle", "#lang-btn", ".page-rail", "createElement(\"header\")"]:
+        if forbidden in js:
+            fail(f"site.js: must not drive HTML chrome ({forbidden})")
     for mode in ["system", "light", "dark", "scheduled"]:
-        if f'data-theme-mode="{mode}"' not in read(DOCS / "index.html"):
-            fail(f"index.html: missing theme mode {mode}")
+        if f'"{mode}"' not in js:
+            fail(f"site.js: missing theme mode {mode}")
     for m in re.finditer(r"[\U0001F000-\U0001FAFF\u2600-\u26FF]", js):
         fail(f"site.js: contains emoji {m.group(0)!r}")
         break
@@ -231,20 +296,23 @@ def check_api():
             if sig not in api_plain:
                 fail(f"api.html: missing declaration `{item['lines'][0][:80]}`")
                 break
-    # stats on every page
+    # page metadata stats power the engine-drawn footer on every page
     docs = sorted(DOCS.glob("*.html"))
+    control_count = gen_api.count_controls(ROOT / "src")
+    expected = "|".join(
+        [version, str(len(packages)), str(total), str(control_count)]
+    )
     for page in docs:
         if page.name not in PAGE_NAMES:
             continue
         text = read(page)
-        control_count = gen_api.count_controls(ROOT / "src")
-        for key, value in [("version", version), ("packages", str(len(packages))), ("decls", str(total)), ("controls", str(control_count))]:
-            m = re.search(r'<span class="stat" data-stat="' + key + r'">([^<]*)</span>', text)
-            if not m:
-                if key != "controls":
-                    fail(f"{page.name}: missing {key} stat span")
-            elif m.group(1) != value:
-                fail(f"{page.name}: {key} stat is {m.group(1)!r}, expected {value!r}")
+        m = re.search(r'<meta name="mng-stats" content="([^"]*)">', text)
+        if not m:
+            fail(f"{page.name}: missing mng-stats meta for the engine footer")
+        elif m.group(1) != expected:
+            fail(
+                f"{page.name}: mng-stats is {m.group(1)!r}, expected {expected!r}"
+            )
 
 
 def check_readme():
@@ -296,6 +364,7 @@ def main():
             check_page(page)
     check_css()
     check_js()
+    check_chrome()
     check_api()
     check_readme()
     check_workflow()

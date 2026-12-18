@@ -1,4 +1,4 @@
-/* moonegui site behaviour: theme, language, overlay scroll rail, lab, engine host. */
+/* moonegui site behaviour: engine-drawn chrome, theme, language, rail, lab, host. */
 
 (function () {
   "use strict";
@@ -11,71 +11,44 @@
   const $ = (sel, scope) => (scope || document).querySelector(sel);
   const $$ = (sel, scope) => Array.from((scope || document).querySelectorAll(sel));
 
-  /* ---------------- Overlay page scroll rail ---------------- */
+  /* ---------------- Engine handles ---------------- */
 
-  let railThumb = null;
-  let railHeight = 0;
-  let railViewport = 0;
-  let railTotal = 0;
+  let engineModule = null;
+  const mounts = [];
+  const chromeMounts = [];
+  let railMount = null;
+  let envMount = null;
+  let labEntry = null;
+  let activeEntry = null;
+  let chromeScrolled = false;
+  let envOpen = false;
+  let zones = [];
+  let lang = "en";
+  let pageStats = { version: "", packages: "", decls: "" };
 
-  function buildRail() {
-    const rail = document.createElement("div");
-    rail.className = "page-rail";
-    rail.setAttribute("aria-hidden", "true");
-    railThumb = document.createElement("div");
-    railThumb.className = "page-rail-thumb";
-    rail.appendChild(railThumb);
-    document.body.appendChild(rail);
-
-    let dragStartY = 0;
-    let dragStartScroll = 0;
-
-    railThumb.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      railThumb.setPointerCapture(e.pointerId);
-      railThumb.classList.add("dragging");
-      dragStartY = e.clientY;
-      dragStartScroll = window.scrollY;
-      const move = (ev) => {
-        if (!railTotal || railTotal <= railViewport) return;
-        const maxScroll = railTotal - railViewport;
-        const travel = Math.max(1, railViewport - railThumb.offsetHeight);
-        const dy = ev.clientY - dragStartY;
-        window.scrollTo(0, Math.max(0, Math.min(maxScroll, dragStartScroll + (dy / travel) * maxScroll)));
-      };
-      const up = (ev) => {
-        railThumb.classList.remove("dragging");
-        try { railThumb.releasePointerCapture(ev.pointerId); } catch (_) {}
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", up);
-        window.removeEventListener("pointercancel", up);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", up);
-      window.addEventListener("pointercancel", up);
-    });
+  function pageId() {
+    const file = location.pathname.split("/").pop() || "index.html";
+    return ["index.html", "guide.html", "api.html", "showcase.html"].indexOf(file) >= 0 ? file : "index.html";
   }
 
-  function updateRail() {
-    if (!railThumb) return;
-    railViewport = window.innerHeight;
-    railTotal = Math.max(root.scrollHeight, document.body.scrollHeight);
-    const atTop = window.scrollY <= 2;
-    root.classList.toggle("at-top", atTop);
-    if (railTotal <= railViewport + 2) {
-      railThumb.style.opacity = "0";
-      railThumb.style.pointerEvents = "none";
-      return;
+  function readStats() {
+    const out = { version: "", packages: "", decls: "" };
+    const meta = document.querySelector('meta[name="mng-stats"]');
+    if (meta) {
+      const parts = String(meta.getAttribute("content") || "").split("|");
+      if (parts.length >= 3) {
+        out.version = parts[0].trim();
+        out.packages = parts[1].trim();
+        out.decls = parts[2].trim();
+      }
     }
-    railThumb.style.pointerEvents = "";
-    railHeight = Math.max(40, Math.round((railViewport / railTotal) * railViewport));
-    railThumb.style.height = railHeight + "px";
-    const maxTop = Math.max(1, railTotal - railViewport);
-    const top = Math.min(railViewport - railHeight, (window.scrollY / maxTop) * (railViewport - railHeight));
-    railThumb.style.transform = "translateY(" + Math.max(0, top) + "px)";
-    if (atTop) {
-      railThumb.style.opacity = "";
+    if (!out.version || !out.packages || !out.decls) {
+      ["version", "packages", "decls"].forEach((key) => {
+        const el = document.querySelector('.stat[data-stat="' + key + '"]');
+        if (!out[key] && el) out[key] = (el.textContent || "").trim();
+      });
     }
+    return out;
   }
 
   /* ---------------- Theme: system / light / dark / scheduled ---------------- */
@@ -133,34 +106,23 @@
     }
   }
 
-  const MODE_LABEL = { system: "AUTO", light: "LIGHT", dark: "DARK", scheduled: "SCHED" };
-
-  function fillTimezones() {
-    const sel = $("#env-tz");
-    if (!sel) return;
-    let zones = [];
+  function computeZones() {
+    let list = [];
     try {
       if (typeof Intl.supportedValuesOf === "function") {
-        zones = Intl.supportedValuesOf("timeZone");
+        list = Intl.supportedValuesOf("timeZone");
       }
     } catch (_) {}
-    if (!zones.length) {
-      zones = [
+    if (!list.length) {
+      list = [
         "UTC", "Asia/Shanghai", "Asia/Tokyo", "Asia/Seoul", "Asia/Singapore", "Asia/Kolkata",
         "Asia/Dubai", "Europe/London", "Europe/Paris", "Europe/Berlin", "Europe/Moscow",
         "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles",
         "America/Sao_Paulo", "Australia/Sydney", "Pacific/Auckland",
       ];
     }
-    if (zones.indexOf(themeTz) < 0) zones.unshift(themeTz);
-    sel.textContent = "";
-    zones.forEach((z) => {
-      const opt = document.createElement("option");
-      opt.value = z;
-      opt.textContent = z.replace(/_/g, " ");
-      if (z === themeTz) opt.selected = true;
-      sel.appendChild(opt);
-    });
+    if (list.indexOf(themeTz) < 0) list.unshift(themeTz);
+    zones = list;
   }
 
   function timeLabel() {
@@ -176,15 +138,6 @@
   function paintThemeUi() {
     const dark = resolveDark();
     root.dataset.theme = dark ? "dark" : "light";
-    const modeLabel = $("#env-mode-label");
-    if (modeLabel) modeLabel.textContent = MODE_LABEL[themeMode] || "AUTO";
-    $$(".env-mode").forEach((btn) => {
-      btn.setAttribute("aria-pressed", btn.dataset.themeMode === themeMode ? "true" : "false");
-    });
-    const clock = $("#env-clock");
-    if (clock) clock.textContent = timeLabel() + " · " + themeTz.replace(/_/g, " ");
-    const tz = $("#env-tz");
-    if (tz && tz.value !== themeTz) tz.value = themeTz;
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#0e1212" : "#f3efe6");
     themeListeners.forEach((fn) => {
@@ -193,6 +146,7 @@
   }
 
   function setThemeMode(mode, persist) {
+    if (["system", "light", "dark", "scheduled"].indexOf(mode) < 0) return;
     themeMode = mode;
     if (persist !== false) {
       try {
@@ -203,45 +157,24 @@
     paintThemeUi();
   }
 
+  function selectTimezone(index) {
+    if (index < 0 || index >= zones.length) return;
+    themeTz = zones[index];
+    try { sessionStorage.setItem(TZ_KEY, themeTz); } catch (_) {}
+    paintThemeUi();
+  }
+
+  function setEnvOpen(open) {
+    envOpen = !!open;
+    if (envMount) envMount.canvas.hidden = !envOpen;
+    pushChrome();
+  }
+
   function initTheme() {
     themeMode = loadThemeMode();
     themeTz = initialTz();
-    fillTimezones();
+    computeZones();
     paintThemeUi();
-
-    const toggle = $("#env-toggle");
-    const panel = $("#env-panel");
-    const close = () => {
-      if (panel) panel.hidden = true;
-      if (toggle) toggle.setAttribute("aria-expanded", "false");
-    };
-    const open = () => {
-      if (panel) panel.hidden = false;
-      if (toggle) toggle.setAttribute("aria-expanded", "true");
-    };
-    if (toggle && panel) {
-      toggle.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (panel.hidden) open();
-        else close();
-      });
-      panel.addEventListener("click", (e) => e.stopPropagation());
-      document.addEventListener("click", close);
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") close();
-      });
-    }
-    $$(".env-mode").forEach((btn) => {
-      btn.addEventListener("click", () => setThemeMode(btn.dataset.themeMode || "system"));
-    });
-    const tzSel = $("#env-tz");
-    if (tzSel) {
-      tzSel.addEventListener("change", () => {
-        themeTz = tzSel.value || "UTC";
-        try { sessionStorage.setItem(TZ_KEY, themeTz); } catch (_) {}
-        paintThemeUi();
-      });
-    }
     try {
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
         if (themeMode === "system") paintThemeUi();
@@ -249,16 +182,11 @@
     } catch (_) {}
     setInterval(() => {
       if (themeMode === "scheduled") paintThemeUi();
-      else {
-        const clock = $("#env-clock");
-        if (clock) clock.textContent = timeLabel() + " · " + themeTz.replace(/_/g, " ");
-      }
+      else if (envOpen) pushChrome();
     }, 20000);
   }
 
   /* ---------------- Language ---------------- */
-
-  let lang = "en";
 
   function applyLanguage(next) {
     lang = next === "zh" ? "zh" : "en";
@@ -267,13 +195,8 @@
       const zh = el.dataset.zh;
       el.textContent = lang === "zh" && typeof zh === "string" && zh.length ? zh : el.dataset.en;
     });
-    const btn = $("#lang-btn");
-    if (btn) {
-      btn.textContent = lang === "zh" ? "EN" : "中文";
-      btn.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切换到中文");
-      btn.title = lang === "zh" ? "Switch to English" : "切换到中文";
-    }
     try { sessionStorage.setItem(LANG_KEY, lang); } catch (_) {}
+    pushChrome();
   }
 
   function initLanguage() {
@@ -285,10 +208,6 @@
       saved = first.indexOf("zh") === 0 ? "zh" : "en";
     }
     applyLanguage(saved);
-    const btn = $("#lang-btn");
-    if (btn) {
-      btn.addEventListener("click", () => applyLanguage(lang === "zh" ? "en" : "zh"));
-    }
   }
 
   /* ---------------- Presentation guards ---------------- */
@@ -431,7 +350,7 @@
       },
       { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
     );
-    map.forEach((_, step) => io.observe(step));
+    steps.forEach((step) => { if (map.has(step)) io.observe(step); });
   }
 
   /* ---------------- Lab workspace ---------------- */
@@ -465,7 +384,6 @@
   };
 
   const labState = { mode: "html", text: "", ready: false };
-  let labEntry = null;
 
   function currentLabText() {
     const ta = $("#lab-source");
@@ -517,11 +435,151 @@
     setLabMode(labState.mode, false);
   }
 
+  /* ---------------- Overlay scroll rail (engine-drawn) ---------------- */
+
+  let railDrag = false;
+  let railHover = false;
+  let railStartY = 0;
+  let railStartScroll = 0;
+
+  function railMetrics() {
+    const view = Math.max(1, window.innerHeight);
+    const total = Math.max(root.scrollHeight, document.body.scrollHeight);
+    const th = total > view + 2 ? Math.max(40, Math.round((view / total) * view)) : 0;
+    const maxScroll = Math.max(1, total - view);
+    return { view, total, th, maxScroll };
+  }
+
+  function pushRail() {
+    if (!engineModule || !railMount) return;
+    const m = railMetrics();
+    try {
+      engineModule.set_rail(railMount.handle, window.scrollY, m.total, m.view, railDrag, railHover);
+    } catch (_) {}
+  }
+
+  function updateRail() {
+    const scrolled = window.scrollY > 4;
+    if (scrolled !== chromeScrolled) {
+      chromeScrolled = scrolled;
+      pushChrome();
+    }
+    pushRail();
+  }
+
+  function initRail() {
+    const canvas = $("#mng-rail-canvas");
+    if (!canvas) return;
+    canvas.addEventListener("pointerdown", (e) => {
+      const m = railMetrics();
+      if (!m.th) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      const top = (window.scrollY / m.maxScroll) * (m.view - m.th);
+      if (e.clientY < top || e.clientY > top + m.th) {
+        const travel = Math.max(1, m.view - m.th);
+        const target = Math.max(0, Math.min(1, (e.clientY - m.th / 2) / travel));
+        window.scrollTo(0, target * Math.max(0, m.total - m.view));
+      }
+      railDrag = true;
+      railHover = true;
+      railStartY = e.clientY;
+      railStartScroll = window.scrollY;
+      updateRail();
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (railDrag) {
+        const m = railMetrics();
+        const travel = Math.max(1, m.view - m.th);
+        const maxScroll = Math.max(0, m.total - m.view);
+        const next = railStartScroll + ((e.clientY - railStartY) / travel) * maxScroll;
+        window.scrollTo(0, Math.max(0, Math.min(maxScroll, next)));
+      }
+      railHover = true;
+      updateRail();
+    });
+    const end = (e) => {
+      if (!railDrag) return;
+      railDrag = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      pushRail();
+    };
+    canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("pointerleave", () => {
+      if (!railDrag) {
+        railHover = false;
+        pushRail();
+      }
+    });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      window.scrollBy(e.deltaX, e.deltaY);
+    }, { passive: false });
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  /* ---------------- Chrome state and actions ---------------- */
+
+  function pushChrome() {
+    if (!engineModule || !chromeMounts.length) return;
+    const idx = zones.indexOf(themeTz);
+    const safeIdx = idx < 0 ? 0 : idx;
+    const line = [
+      pageId(),
+      lang,
+      themeMode,
+      envOpen ? "1" : "0",
+      String(safeIdx),
+      String(zones.length),
+      themeTz.replace(/_/g, " "),
+      timeLabel(),
+      pageStats.version,
+      pageStats.packages,
+      pageStats.decls,
+      chromeScrolled ? "1" : "0",
+    ].join("\t");
+    for (let i = 0; i < chromeMounts.length; i += 1) {
+      try { engineModule.set_chrome(chromeMounts[i].handle, line); } catch (_) {}
+    }
+  }
+
+  function openExternal(url) {
+    if (!/^https?:\/\//i.test(url)) return;
+    const a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function handleAction(action) {
+    const tab = action.indexOf("\t");
+    const verb = tab >= 0 ? action.slice(0, tab) : action;
+    const arg = tab >= 0 ? action.slice(tab + 1) : "";
+    if (verb === "nav") {
+      if (arg && arg !== pageId()) window.location.href = arg;
+    } else if (verb === "url") {
+      openExternal(arg);
+    } else if (verb === "env") {
+      if (arg === "toggle") setEnvOpen(!envOpen);
+      else if (arg === "open") setEnvOpen(true);
+      else if (arg === "close") setEnvOpen(false);
+    } else if (verb === "mode") {
+      setThemeMode(arg);
+    } else if (verb === "lang") {
+      applyLanguage(lang === "zh" ? "en" : "zh");
+    } else if (verb === "tz") {
+      const idx = parseInt(arg, 10);
+      if (!isNaN(idx)) selectTimezone(idx);
+    }
+  }
+
   /* ---------------- Engine host ---------------- */
 
-  let engineModule = null;
-  const mounts = [];
-  let activeEntry = null;
   const pressedKeys = new Map();
 
   function modsBits(e) {
@@ -556,18 +614,19 @@
     return [x, y];
   }
 
-  function attachCanvasEvents(entry) {
+  function attachCanvasEvents(entry, isChrome) {
     const canvas = entry.canvas;
     const send = (line) => engineModule.push_event(entry.handle, line);
-
     canvas.addEventListener("pointermove", (e) => {
       const [x, y] = localPoint(canvas, e);
       send("m " + x + " " + y);
     });
     canvas.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      activeEntry = entry;
-      try { canvas.focus({ preventScroll: true }); } catch (_) {}
+      if (!isChrome) {
+        activeEntry = entry;
+        try { canvas.focus({ preventScroll: true }); } catch (_) {}
+      }
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       const [x, y] = localPoint(canvas, e);
       send("d " + x + " " + y + " " + (e.button || 0) + " " + modsBits(e));
@@ -581,14 +640,16 @@
     canvas.addEventListener("pointerleave", (e) => {
       if (e.pointerType === "mouse" && e.buttons === 0) send("g");
     });
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const [x, y] = localPoint(canvas, e);
-      send("m " + x + " " + y);
-      const dx = Math.round((-e.deltaX / 16) * 100) / 100;
-      const dy = Math.round((-e.deltaY / 16) * 100) / 100;
-      send("s " + dx + " " + dy);
-    }, { passive: false });
+    if (!isChrome || entry.scene === "env") {
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const [x, y] = localPoint(canvas, e);
+        send("m " + x + " " + y);
+        const dx = Math.round((-e.deltaX / 16) * 100) / 100;
+        const dy = Math.round((-e.deltaY / 16) * 100) / 100;
+        send("s " + dx + " " + dy);
+      }, { passive: false });
+    }
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
@@ -635,19 +696,25 @@
 
   function broadcastTheme(dark) {
     if (!engineModule) return;
-    mounts.forEach((m) => engineModule.set_theme(m.handle, dark));
+    for (let i = 0; i < mounts.length; i += 1) {
+      try { engineModule.set_theme(mounts[i].handle, dark); } catch (_) {}
+    }
+    pushChrome();
   }
 
   function broadcastReduced() {
     if (!engineModule) return;
     let reduced = false;
     try { reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) {}
-    mounts.forEach((m) => engineModule.set_reduced(m.handle, reduced));
+    for (let i = 0; i < mounts.length; i += 1) {
+      try { engineModule.set_reduced(mounts[i].handle, reduced); } catch (_) {}
+    }
   }
 
   async function initEngine() {
     const canvases = $$("canvas[data-scene]");
     if (!canvases.length) return;
+    pageStats = readStats();
     try {
       engineModule = await import(new URL("engine/moonegui.js", document.baseURI).href);
     } catch (err) {
@@ -657,30 +724,47 @@
     const dark = resolveDark();
     canvases.forEach((canvas) => {
       if (!canvas.id) canvas.id = "mng-" + canvas.dataset.scene;
-      canvas.tabIndex = 0;
+      const scene = canvas.dataset.scene || "home";
       let handle = 0;
       try {
-        handle = engineModule.boot(canvas.id, canvas.dataset.scene || "home");
+        handle = engineModule.boot(canvas.id, scene);
       } catch (err) {
         showEngineOffline();
         return;
       }
       if (!handle) return;
-      engineModule.set_theme(handle, dark);
-      const entry = { canvas, scene: canvas.dataset.scene || "home", handle };
+      const entry = { canvas, scene, handle };
       mounts.push(entry);
-      if (entry.scene === "lab") labEntry = entry;
-      attachCanvasEvents(entry);
+      const isChrome = ["header", "env", "footer", "rail"].indexOf(scene) >= 0;
+      if (isChrome) {
+        chromeMounts.push(entry);
+        if (scene === "rail") railMount = entry;
+        if (scene === "env") envMount = entry;
+      } else {
+        canvas.tabIndex = 0;
+        attachCanvasEvents(entry, false);
+      }
+      if (scene === "lab") labEntry = entry;
+      engineModule.set_theme(handle, dark);
+    });
+    chromeMounts.forEach((entry) => {
+      if (entry.scene === "header" || entry.scene === "env" || entry.scene === "footer") {
+        attachCanvasEvents(entry, true);
+      }
     });
     if (!mounts.length) {
       showEngineOffline();
       return;
     }
+    if (envMount) {
+      envMount.canvas.hidden = !envOpen;
+      const zoneText = zones.map((z) => z.replace(/_/g, " ")).join("\n");
+      try { engineModule.set_zones(envMount.handle, zoneText); } catch (_) {}
+    }
     const typewriter = mounts.find((m) => m.scene === "typewriter");
-    const home = mounts.find((m) => m.scene === "home");
     if (typewriter) activeEntry = typewriter;
-    else if (home) activeEntry = null;
     attachGlobalInput();
+    broadcastTheme(dark);
     broadcastReduced();
     themeListeners.push(broadcastTheme);
     try {
@@ -690,21 +774,35 @@
       labState.ready = true;
       syncLab();
     }
-    // Clicking away from a home-page console releases keyboard capture so
-    // the page keeps normal scrolling keys.
     document.addEventListener("pointerdown", (e) => {
       if (e.target && e.target.closest && e.target.closest("canvas[data-scene]")) return;
-      if (home && !typewriter) activeEntry = null;
+      if (!typewriter) activeEntry = null;
     }, true);
 
     let raf = 0;
     const frame = (ms) => {
       for (let i = 0; i < mounts.length; i += 1) {
+        const m = mounts[i];
+        if (m.scene === "env" && m.canvas.hidden) continue;
         try {
-          engineModule.tick(mounts[i].handle, ms);
+          engineModule.tick(m.handle, ms);
         } catch (err) {
           // A failed frame must not stop the others from repainting.
         }
+      }
+      for (let i = 0; i < chromeMounts.length; i += 1) {
+        const m = chromeMounts[i];
+        if (m.scene === "rail") continue;
+        let acts = "";
+        try { acts = engineModule.take_actions(m.handle); } catch (_) {}
+        if (acts) {
+          const lines = acts.split("\n");
+          for (let j = 0; j < lines.length; j += 1) handleAction(lines[j]);
+        }
+        try {
+          const cursor = engineModule.hot(m.handle) !== 0 ? "pointer" : "default";
+          if (m.canvas.style.cursor !== cursor) m.canvas.style.cursor = cursor;
+        } catch (_) {}
       }
       raf = window.requestAnimationFrame(frame);
     };
@@ -715,7 +813,6 @@
   /* ---------------- Boot ---------------- */
 
   function init() {
-    buildRail();
     initTheme();
     initLanguage();
     initGuards();
@@ -724,6 +821,19 @@
     initApiFilter();
     initTocSpy();
     initLabEditor();
+    initRail();
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && envOpen) setEnvOpen(false);
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!envOpen) return;
+      const target = e.target;
+      if (envMount && target === envMount.canvas) return;
+      const headerCanvas = $("#mng-header-canvas");
+      if (headerCanvas && target === headerCanvas) return;
+      setEnvOpen(false);
+    }, true);
 
     const onScroll = () => updateRail();
     window.addEventListener("scroll", onScroll, { passive: true });

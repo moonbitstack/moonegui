@@ -189,8 +189,10 @@ for round in 0..<2 {
 | Motion | `progress`, `spinner` |
 
 Every control takes the value it shows and returns the new value together with
-its `Response`. The home page and the three exhibits on the documentation site
-are live frames produced by this library compiled to JavaScript.
+its `Response`. Every canvas on the documentation site is a live frame produced
+by this library compiled to JavaScript: the home operations desk, the three
+showcase exhibits, and the page chrome — header, section navigation,
+environment panel, footer and scroll rail.
 
 ## Documentation
 
