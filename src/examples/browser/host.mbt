@@ -99,6 +99,16 @@ extern "js" fn js_prefix(
   #| }
 
 ///|
+extern "js" fn js_clear(canvas_id : String) -> Unit =
+  #| (canvasId) => {
+  #|   const s = globalThis.__mng.canvases.get(canvasId);
+  #|   if (!s) return;
+  #|   const c = s.ctx;
+  #|   c.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  #|   c.clearRect(0, 0, s.w, s.h);
+  #| }
+
+///|
 extern "js" fn js_begin(
   canvas_id : String,
   r : Int32,
@@ -465,7 +475,11 @@ fn paint_rect(canvas_id : String, rect : @moonmath.Rect) -> Unit {
 /// layouts, widgets or state.
 pub fn present_frame(canvas_id : String, frame : @spec.Frame) -> Unit {
   let bg = @surf.rgba_to_color(frame.background)
-  js_begin(canvas_id, bg.r, bg.g, bg.b, bg.a)
+  if bg.a == 0 {
+    js_clear(canvas_id)
+  } else {
+    js_begin(canvas_id, bg.r, bg.g, bg.b, bg.a)
+  }
   for cmd in frame.draw {
     match cmd {
       @spec.DrawCmd::PushClip(rect) => paint_rect(canvas_id, rect)

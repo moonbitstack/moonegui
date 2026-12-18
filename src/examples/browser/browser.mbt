@@ -2,12 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// The four scenes compiled into the site engine.
+/// The scenes compiled into the site engine: four body exhibits plus the
+/// four chrome surfaces every page mounts (header strip, environment panel,
+/// footer sheet and overlay scroll rail).
 priv enum Scene {
   Home
   TypewriterDeskScene
   WallScene
   LabScene
+  HeaderScene
+  EnvScene
+  FooterScene
+  RailScene
 }
 
 ///|
@@ -28,6 +34,7 @@ priv struct Instance {
   desk : TypewriterDesk
   wall : WallState
   lab : LabState
+  chrome : ChromeState
 }
 
 ///|
@@ -42,6 +49,10 @@ fn scene_of(name : String) -> Scene {
     "typewriter" => TypewriterDeskScene
     "wall" => WallScene
     "lab" => LabScene
+    "header" => HeaderScene
+    "env" => EnvScene
+    "footer" => FooterScene
+    "rail" => RailScene
     _ => Home
   }
 }
@@ -63,6 +74,7 @@ fn make_instance(canvas_id : String, scene : Scene) -> Instance {
     desk: TypewriterDesk::new(),
     wall: WallState::new(),
     lab: LabState::new(),
+    chrome: ChromeState::new(),
   }
 }
 
@@ -127,6 +139,66 @@ pub fn set_source(handle : Int32, mode : String, text : String) -> Unit {
 }
 
 ///|
+/// Replace the chrome state (page, language, theme mode, panel state, time
+/// zone, clock, footer stats and scroll flag) from one tab-separated line.
+#export_name("set_chrome")
+pub fn set_chrome(handle : Int32, line : String) -> Unit {
+  match instances.get(handle) {
+    Some(inst) => inst.chrome.set_line(line)
+    None => ()
+  }
+}
+
+///|
+/// Hand the environment panel the list of time zone names it scrolls through.
+#export_name("set_zones")
+pub fn set_zones(handle : Int32, text : String) -> Unit {
+  match instances.get(handle) {
+    Some(inst) => inst.chrome.set_zones(text)
+    None => ()
+  }
+}
+
+///|
+/// Report the page scroll position to the overlay rail drawer.
+#export_name("set_rail")
+pub fn set_rail(
+  handle : Int32,
+  scroll : Double,
+  total : Double,
+  view : Double,
+  drag : Bool,
+  hover : Bool,
+) -> Unit {
+  match instances.get(handle) {
+    Some(inst) => inst.chrome.set_rail(scroll, total, view, drag, hover)
+    None => ()
+  }
+}
+
+///|
+/// Drain the actions queued by the chrome controls this frame as newline
+/// separated `verb\targument` lines.
+#export_name("take_actions")
+pub fn take_actions(handle : Int32) -> String {
+  match instances.get(handle) {
+    Some(inst) => inst.chrome.take()
+    None => ""
+  }
+}
+
+///|
+/// Whether a chrome control was hovered in the last frame, so the page can
+/// switch the canvas cursor.
+#export_name("hot")
+pub fn hot(handle : Int32) -> Int32 {
+  match instances.get(handle) {
+    Some(inst) => if inst.chrome.hot { 1 } else { 0 }
+    None => 0
+  }
+}
+
+///|
 /// A compact JSON readout of the last frame, useful for the page or tests.
 #export_name("stats")
 pub fn stats(handle : Int32) -> String {
@@ -168,8 +240,7 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
         )
       }
     TypewriterDeskScene => inst.desk.on_events(events, now)
-    WallScene => ()
-    LabScene => ()
+    _ => ()
   }
   let look = look_of(inst.dark)
   inst.ctx.set_style(style_of(inst.dark))
@@ -182,6 +253,7 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
   )
   let raw = @spec.RawInput::new(vp, now~, dt~, events~)
   let input_raw = @surf.from_moonsurf_input(raw)
+  inst.chrome.hot = false
   let out = inst.ctx.run(input_raw, fn(ui) {
     match inst.scene {
       Home =>
@@ -209,6 +281,11 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
           inst.reduced,
         )
       LabScene => draw_lab(ui, inst.lab, width, height, look)
+      HeaderScene => draw_header(ui, inst.chrome, width, height, look)
+      EnvScene => draw_env(ui, inst.chrome, width, height, look)
+      FooterScene => draw_footer(ui, inst.chrome, width, height, look)
+      RailScene =>
+        draw_rail(ui, inst.chrome, width, height, look, dt, inst.reduced)
     }
   })
   let down = inst.ctx.input().is_down(@input.Btn::Primary)
@@ -227,14 +304,13 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
       inst.desk.tw.settle_pointer(down)
       inst.desk.tw.advance(dt, inst.reduced)
     }
-    WallScene => ()
-    LabScene => ()
+    _ => ()
   }
-  let frame = @surf.output_to_frame(
-    out,
-    vp,
-    background=@surf.color_to_rgba(look.bg),
-  )
+  let frame_bg = match inst.scene {
+    EnvScene | RailScene => @surf.color_to_rgba(@paint.clear)
+    _ => @surf.color_to_rgba(look.bg)
+  }
+  let frame = @surf.output_to_frame(out, vp, background=frame_bg)
   present_frame(inst.canvas_id, frame)
   inst.frame = inst.frame + 1
   inst.shapes = out.shapes.length()

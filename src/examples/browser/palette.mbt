@@ -28,7 +28,7 @@ pub fn look_of(dark : Bool) -> Look {
   if dark {
     {
       dark: true,
-      bg: @paint.Color::rgb(15, 18, 18),
+      bg: @paint.Color::rgb(14, 18, 18),
       panel: @paint.Color::rgb(23, 28, 28),
       inset: @paint.Color::rgb(18, 22, 22),
       ink: @paint.Color::rgb(241, 234, 219),
