@@ -1,16 +1,5 @@
 <p align="center">
-  <svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="moonegui">
-    <rect x="8" y="14" width="104" height="92" rx="10" fill="#18181b" stroke="#3a3a44" stroke-width="2"/>
-    <rect x="20" y="26" width="46" height="10" rx="3" fill="#5c8cff"/>
-    <rect x="20" y="46" width="80" height="8" rx="4" fill="#28282e" stroke="#46464e" stroke-width="1.5"/>
-    <rect x="20" y="46" width="44" height="8" rx="4" fill="#5c8cff"/>
-    <circle cx="64" cy="50" r="7" fill="#dedede"/>
-    <rect x="20" y="64" width="34" height="18" rx="4" fill="#28282e" stroke="#46464e" stroke-width="1.5"/>
-    <rect x="60" y="64" width="20" height="18" rx="9" fill="#5c8cff"/>
-    <circle cx="71" cy="73" r="5" fill="#18181b"/>
-    <rect x="20" y="90" width="60" height="6" rx="3" fill="#28282e"/>
-    <rect x="20" y="90" width="22" height="6" rx="3" fill="#5c8cff"/>
-  </svg>
+  <img src="docs/assets/logo.svg" alt="moonegui" width="92" height="92">
 </p>
 
 <h1 align="center">moonegui</h1>
@@ -18,11 +7,9 @@
 <p align="center">Immediate-mode interfaces for MoonBit: a frame is a function of your state, and what it produces is a list of shapes any backend can draw.</p>
 
 <p align="center">
-  <a href="#two-ways-to-write-one-interface">Two ways</a> ·
-  <a href="#what-is-here">Packages</a> ·
-  <a href="#design">Design</a> ·
-  <a href="#use-it">Use it</a> ·
-  <a href="#widgets">Widgets</a> ·
+  <a href="https://moonbitstack.github.io/moonegui/">Home</a> ·
+  <a href="https://moonbitstack.github.io/moonegui/guide.html">Guide</a> ·
+  <a href="https://moonbitstack.github.io/moonegui/api.html">API</a> ·
   <a href="https://mooncakes.io/docs/moonbitstack/moonegui">mooncakes.io</a>
 </p>
 
@@ -85,120 +72,109 @@ fn account_step(
 }
 ```
 
-Both produce the same shapes for the same interface, down to the byte. The tree
-is not a second renderer: it is a way of saying what a frame says, which is what
-lets one interface be drawn on a canvas, as elements in a document, or into a
-frame buffer without being written three times.
+Both produce the same shapes for the same interface. The tree is not a second
+renderer: it is a way of saying what a frame says, which is what lets one
+interface be drawn on a canvas, as elements in a document, or into a frame
+buffer without being written three times.
 
-## What is here
+## Packages
 
-This module is the core: the maths, the layout, the controls, the tree, and the
-contract a backend answers to. There is no foreign function anywhere in it, so
-it compiles and runs on `wasm`, `wasm-gc`, `js` and `native` with nothing under
-it — a frame can be drawn, recorded, and read back as text without a screen.
+This module is the core: the maths, layout, controls, tree and the contract a
+backend answers to. It contains no foreign function, so it compiles and runs on
+`wasm`, `wasm-gc`, `js` and `native`.
 
 | Package | What it does |
 |:--|:--|
 | `emath` | `Vec2`, `Rect`, `Align`, `Margin`, and the interpolation everything else is built from |
-| `id` | Ids derived from a parent and a piece of salt, which is what connects a widget to the same widget last frame |
-| `input` | The events a host hands over, folded once a frame into the state widgets ask questions of |
-| `mem` | What survives a frame: focus, the widget being dragged, and a value per widget, tidied at the end of every frame |
+| `id` | Ids derived from a parent and a piece of salt, connecting a widget to the same widget next frame |
+| `input` | Host events, folded once a frame into the state widgets ask questions of |
+| `mem` | What survives a frame: focus, the dragged widget, and a value per widget |
 | `paint` | Colours, strokes, fonts, and the five shapes a frame is made of |
-| `layout` | Where things go: placer cursors in four directions, and the flows and bounds a tree is measured against |
+| `layout` | Where things go: cursors, flows and bounds a tree is measured against |
 | `hit` | What the pointer is over, and the `Response` a widget answers with |
-| `text` | Breaking, aligning, eliding, and turning a click into a caret position |
-| `ctx` | The frame itself, `Ui` — the value you spend the frame with — and the style everything is drawn in |
+| `text` | Breaking, aligning, eliding, measuring, and turning a click into a caret |
+| `ctx` | The frame itself, `Ui`, and the `Style` everything is drawn in |
 | `widget` | The controls, from a label to a table |
-| `view` | The tree: what a node is, how big it is, and the interpreter that draws a tree and remembers what it produced |
-| `back` | The backend contract: three ways to measure, nine to draw, and a recorder that writes them down |
-
-The browser host is a standalone repository, [moonpane](https://github.com/moonbitstack/moonpane),
-because the two backends that draw into a page are the only part of the library
-that cannot run anywhere else. It answers the same twelve functions and
-publishes under its own name.
-
-| Package | What it does |
-|:--|:--|
-| `web` | What both browser backends share: the surface, the text metrics, and the input coming the other way |
-| `canvas` | A frame painted on a 2D canvas |
-| `html` | The same frame as elements in the document, for pages that want selectable text and the rest of what H5 already has |
+| `view` | The tree: nodes, measurement, incremental interpreter, and the HTML subset frontend |
+| `back` | The backend contract: three ways to measure, nine to draw, and a recorder |
+| `surf` | Layout engine and app bridge emitting unified `moonsurf.Frame` output |
+| `laws` | Formal properties proved over the small geometry and layout helpers |
 
 ## Design
 
-Four decisions shape everything else.
+**The core is synchronous.** A frame is a function the host calls —
+`ctx.run(raw, ui)` — rather than a loop the library owns. Time, input and
+repainting belong to the host.
 
-**The core is synchronous.** `wasm-gc` has no async, and a browser cannot be
-blocked, so the frame is a function the host calls — `ctx.run(raw, ui)` — rather
-than a loop the library owns. Time, input and repainting are the host's.
+**A backend measures and draws, nothing more.** Twelve functions: measure a
+string, a fitting prefix and a line height; then five shapes. No triangulation,
+no glyph atlas, no shader in the library.
 
-**A backend measures and draws, nothing more.** Twelve functions, all of which a
-plain 2D canvas already has. There is no triangulation, no glyph atlas and no
-shader in the library, which is why the same frame reaches a canvas, the
-document, and anything else willing to implement twelve functions.
-
-**Hit testing uses the previous frame's rectangles.** This frame's widgets do not
-exist yet when the pointer has to be matched to one. That is where immediate
-mode's one frame delay comes from, and it is written down in the tests rather
-than left to be discovered.
+**Hit testing uses the previous frame's rectangles.** This frame's widgets do
+not exist yet when the pointer has to be matched to one. Feed one frame after
+mounting an interface; every real host loop is already continuous.
 
 **A tree is data, and only what changed is built again.** Every node is a value,
-so this frame's tree can be compared with the last one's. A subtree whose data is
-unchanged, in the same rectangle, with nothing incoming able to touch it, is not
-built again: what it drew is put back where it was. Nothing is stored in the tree
-— no closures, no widget objects, no subscriptions — which is what makes the
-comparison possible at all.
-
-Layout is measured before it is drawn, because a row has to know how wide its
-children are before it can say where the second one starts: rows, columns,
-equal-column grids, alignment across and along the flow, gaps, padding, and
-minimum and maximum sizes. The placer is still there for code that would rather
-work it out as it goes.
+so this frame's tree can be compared with the previous one. A subtree whose data
+is unchanged, in the same rectangle, with nothing incoming able to touch it, is
+replayed instead of built again.
 
 ## Use it
 
 ```bash
 moon add moonbitstack/moonegui
-moon add moonbitstack/moonpane   # only for a program that draws into a page
 ```
 
-A frame, in full. The canvas backend is JavaScript only and lives in the host
-module, so this block does not compile inside this one.
-
-```moonbit nocheck
-let canvas : @canvas.Canvas = @canvas.Canvas::new()
-let context : @ctx.Ctx = @ctx.Ctx::new(canvas)
-canvas.listen()
-// then, once a frame:
-let out = context.run(canvas.raw(now, dt), fn(ui) {
-  @widget.heading(ui, "moonegui") |> ignore
-  if @widget.button(ui, "Press me").clicked {
-    clicks = clicks + 1
-  }
-  @widget.label(ui, "clicked " + clicks.to_string() + " times") |> ignore
-})
-canvas.clear(context.style().background)
-@back.play(out.shapes, canvas)
-```
-
-For the live browser demonstration with every widget written both ways, see the
-[moonpane](https://github.com/moonbitstack/moonpane) repository (`src/examples/browser`).
-
-### Unified `moonsurf` mode
-
-`moonegui/surf` adapts `@ui.Runtime` and immediate `@ctx.Ui` apps directly onto
-`moonsurf` (`EguiEngine`, `EguiApp`, 4-state `ThemeMode`, capture/bubble events,
-and `Pass3D` slots):
+A frame in full. A host supplies the four backend calls that measure text and
+the draw calls for the shapes returned by `ctx.run`:
 
 ```moonbit
-let rt = @ui.Runtime::new(
-  0,
-  fn(m, msg : Int) { m + msg },
-  fn(m) { @ui.button("add", "Count \{m}").on_click_msg(1) },
-  engine=@surf.EguiEngine::new(),
-  theme=@ui.Theme::default(mode=@spec.ThemeMode::System),
+let rec = @back.Rec::new()
+let ctx = @ctx.Ctx::new(rec)
+let screen = @emath.Rect::of({ x: 0.0, y: 0.0 }, { x: 360.0, y: 180.0 })
+let raw = @input.Raw::new(screen)
+let out = ctx.run(raw, fn(ui) {
+  @widget.heading(ui, "First frame") |> ignore
+  @widget.label(ui, "A frame is a list of shapes.") |> ignore
+})
+assert_eq(out.shapes.length(), 2)
+```
+
+### Layout, style and memory
+
+Layout measures children before drawing them: rows, columns, equal-column grids,
+alignment across and along the flow, gaps, padding, and minimum and maximum
+sizes. Style is one value on the context rather than a cascade; changing the
+look means handing the context another `@ctx.Style`.
+
+The context also keeps frame memory: which widget holds focus, which one is
+being dragged, caret positions and one scroll value per widget. Widgets hold no
+state of their own.
+
+### HTML subset and unified frames
+
+`@view.from_html` compiles an HTML plus CSS-subset fragment (`h1`..`h3`, `p`,
+`button`, `input` for text, checkbox and range, `hr`, rows and columns) through
+`moonxml` into the same declarative `View` tree; no DOM is built. The `surf`
+package adapts immediate-mode apps, theme modes and layout to a unified
+`moonsurf.Frame` output, which a host can paint on a 2D canvas or map to DOM
+elements.
+
+```moonbit
+let view = @view.from_html(
+  "<section><h1>Live</h1><button data-tag='7'>Run</button></section>",
 )
-let frame = @spec.App::step(rt, @spec.RawInput::new(@spec.Viewport::new(320.0, 200.0)))
-assert_true(frame.draw.length() > 0)
+let interp = @view.Interp::with_seed("readme")
+let ctx = @ctx.Ctx::new(@back.Rec::new())
+let screen = @emath.Rect::of({ x: 0.0, y: 0.0 }, { x: 320.0, y: 160.0 })
+for round in 0..<2 {
+  let _ = ctx.run(@input.Raw::new(screen), fn(ui) {
+    interp.show_at(ui, screen, [view])
+  })
+  if round == 1 {
+    assert_eq(interp.rebuilt(), 0)
+  }
+}
 ```
 
 ## Widgets
@@ -209,31 +185,20 @@ assert_true(frame.draw.length() > 0)
 | Buttons | `button`, `accent_button`, `quiet_button` |
 | Choices | `checkbox`, `radio`, `switch`, `slider`, `drag_value`, `combo`, `tabs` |
 | Fields | `edit`, `text_area` |
-| Containers | `panel`, `group`, `scroll_area`, `list`, `table`, `separator` |
+| Containers | `group`, `scroll_area`, `list`, `table`, `separator`, `coloured_rule` |
 | Motion | `progress`, `spinner` |
 
-Every one of them is a function that takes the value it shows and returns the
-value the user made of it, next to the `Response` that says what happened. A
-widget holds no state of its own: a caret position, a scroll offset or a folded
-section belong to the caller or to the frame's memory, never to the widget.
+Every control takes the value it shows and returns the new value together with
+its `Response`. The home page and the three exhibits on the documentation site
+are live frames produced by this library compiled to JavaScript.
 
-## Not in this version
+## Documentation
 
-Meshes and triangulation, glyph rasterisation, images, multiple windows and
-viewports, drag and drop, animation, overlays that float above their neighbours,
-and a colour picker. Text is drawn a row at a time by the backend; glyph
-positions are used only for carets and selections.
-
-## HTML to View & Multi-Target Profiles
-
-- `@view.from_html(html)` compiles an HTML+CSS-subset fragment (`h1`..`h3`, `p`, `button`, `input[type=checkbox|text|range]`, `hr`, `div style="flex-direction: row"`) via `moonxml/html` into a declarative `@view.View`.
-- `@text.FontMeasurer` measures text with `@moonfont.Face`.
-- `@surf.step_for_target(app, raw, profile, passes_3d=...)` routes frames across `DesktopSoft`, `DesktopGpu` (with `moon3d` `Pass3D` slots), `WebHtml`, `WebCanvas`, and `Headless`.
-
-## Conformance
-
-- **Formal proofs (`moon prove src/laws`)**: verified with Z3 on every Linux CI run (`clamp_scroll_offset`, `safe_dpi_percent`, `non_neg_span`, `clamp_panel_width`).
-- **All-target parity**: 242 tests run identically on `wasm`, `wasm-gc`, `js`, and `native`.
+- **Home** — [moonbitstack.github.io/moonegui](https://moonbitstack.github.io/moonegui/)
+- **Guide** — [build a frame step by step](https://moonbitstack.github.io/moonegui/guide.html)
+- **API reference** — [every package and declaration](https://moonbitstack.github.io/moonegui/api.html)
+- **Showcase** — [typewriter desk, widget wall and source lab](https://moonbitstack.github.io/moonegui/showcase.html)
+- **mooncakes.io** — [package page and versions](https://mooncakes.io/docs/moonbitstack/moonegui)
 
 ## License
 
