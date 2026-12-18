@@ -23,8 +23,8 @@ fn to_math_rect(r : @emath.Rect) -> @moonmath.Rect {
       Float::from_double(r.min.y),
     ),
     @moonmath.Vec2::new(
-      Float::from_double(r.max.x),
-      Float::from_double(r.max.y),
+      Float::from_double(r.max.x - r.min.x),
+      Float::from_double(r.max.y - r.min.y),
     ),
   )
 }
