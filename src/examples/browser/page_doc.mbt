@@ -46,7 +46,9 @@ priv enum PgItem {
 
 ///|
 priv enum PgSlot {
+  HeroLive
   HomeDesk
+  DeviceBay
   TypewriterDesk
   WidgetWall
   SourceLab

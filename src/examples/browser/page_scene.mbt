@@ -35,9 +35,12 @@ priv struct PageState {
   mut rail_grab : Double
   mut rail_hover : Bool
   mut desk_focus : Bool
+  mut bay_focus : Bool
   mut home_slot_screen : @emath.Rect
+  mut bay_slot_screen : @emath.Rect
   mut desk_slot_screen : @emath.Rect
   home_state : HomeState
+  bay : DeviceBayState
   desk : TypewriterDesk
   wall : WallState
   lab : LabState
@@ -83,9 +86,12 @@ fn PageState::new(kind : PageKind) -> PageState {
     rail_grab: 0.0,
     rail_hover: false,
     desk_focus: kind == Showcase,
+    bay_focus: false,
     home_slot_screen: rect_of(0.0, 0.0, 0.0, 0.0),
+    bay_slot_screen: rect_of(0.0, 0.0, 0.0, 0.0),
     desk_slot_screen: rect_of(0.0, 0.0, 0.0, 0.0),
     home_state: HomeState::new(),
+    bay: DeviceBayState::new(),
     desk: TypewriterDesk::new(),
     wall: WallState::new(),
     lab,
@@ -691,9 +697,34 @@ fn page_draw_slot(
   reduced : Bool,
 ) -> Unit {
   match kind {
+    HeroLive =>
+      draw_hero_live_in(
+        ui,
+        ps.home_state,
+        ps.bay,
+        rect,
+        look,
+        cz.lang == "zh",
+        now,
+        reduced,
+      )
     HomeDesk => {
       ps.home_slot_screen = rect
       draw_home_in(ui, ps.home_state, rect, look, now, dt, reduced)
+    }
+    DeviceBay => {
+      ps.bay_slot_screen = rect
+      draw_device_bay_in(
+        ui,
+        ps.bay,
+        rect,
+        look,
+        cz.lang == "zh",
+        ps.bay_focus,
+        now,
+        dt,
+        reduced,
+      )
     }
     TypewriterDesk => {
       ps.desk_slot_screen = rect
@@ -770,14 +801,16 @@ fn draw_page(
     }
   }
   // Clicking inside or outside an embedded machine decides whether the
-  // keyboard drives its typewriter or scrolls the page.
+  // keyboard drives its typewriter / PS2 console or scrolls the page.
   if input.pressed(@input.Btn::Primary) {
     match pointer {
       Some(pt) =>
         if ps.kind == Home {
-          ps.desk_focus = ps.home_slot_screen.contains(pt)
+          ps.bay_focus = ps.bay_slot_screen.contains(pt)
+          ps.desk_focus = !ps.bay_focus && ps.home_slot_screen.contains(pt)
         } else if ps.kind == Showcase {
-          ps.desk_focus = ps.desk_slot_screen.contains(pt)
+          ps.bay_focus = ps.bay_slot_screen.contains(pt)
+          ps.desk_focus = !ps.bay_focus && ps.desk_slot_screen.contains(pt)
         }
       None => ()
     }
@@ -791,12 +824,16 @@ fn draw_page(
     } else if input.key_pressed(@input.Key::PageUp) {
       delta = 0.0 - step
     } else if input.key_pressed(@input.Key::Down) {
-      delta = 64.0
+      if !ps.bay_focus {
+        delta = 64.0
+      }
     } else if input.key_pressed(@input.Key::Up) {
-      delta = -64.0
+      if !ps.bay_focus {
+        delta = -64.0
+      }
     } else if input.key_pressed(@input.Key::Space) {
       let machine = ps.kind == Home || ps.kind == Showcase
-      if !machine || !ps.desk_focus {
+      if !machine || (!ps.desk_focus && !ps.bay_focus) {
         delta = step
       }
     } else if input.key_pressed(@input.Key::Home) {
@@ -888,6 +925,7 @@ fn draw_page(
   cz.rail_hover = ps.rail_hover
   // Background and clipped document drawing.
   ps.home_slot_screen = rect_of(0.0, 0.0, 0.0, 0.0)
+  ps.bay_slot_screen = rect_of(0.0, 0.0, 0.0, 0.0)
   ps.desk_slot_screen = rect_of(0.0, 0.0, 0.0, 0.0)
   page_draw_bg(ui, width, height, look)
   let layout = ps.layout

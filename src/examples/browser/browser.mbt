@@ -304,10 +304,13 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
           _ => ()
         }
       }
-      if inst.page.desk_focus && !inst.page.home_state.editing {
-        inst.home.tw.on_events(events, now)
+      if inst.page.bay_focus && !inst.page.prev_typing {
+        inst.page.bay.on_events(events, now)
+        inst.page.home_state.tw.on_events(pointers, now)
+      } else if inst.page.desk_focus && !inst.page.home_state.editing {
+        inst.page.home_state.tw.on_events(events, now)
       } else {
-        inst.home.tw.on_events(pointers, now)
+        inst.page.home_state.tw.on_events(pointers, now)
       }
     }
     PageShowcaseScene => {
@@ -319,7 +322,10 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
           _ => ()
         }
       }
-      if inst.page.desk_focus && !inst.page.prev_typing && !focused {
+      if inst.page.bay_focus && !inst.page.prev_typing && !focused {
+        inst.page.bay.on_events(events, now)
+        inst.page.desk.on_events(pointers, now)
+      } else if inst.page.desk_focus && !inst.page.prev_typing && !focused {
         inst.page.desk.on_events(events, now)
       } else {
         inst.page.desk.on_events(pointers, now)
@@ -406,6 +412,7 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
       let home = inst.page.home_state
       home.tw.settle_pointer(down)
       home.tw.advance(dt, inst.reduced)
+      inst.page.bay.advance(dt, inst.reduced)
       home.frames = home.frames + 1
       home.shapes = out.shapes.length()
       home.history.push(out.shapes.length().to_double())
@@ -416,6 +423,7 @@ fn tick_instance(inst : Instance, now_ms : Double) -> Unit {
     PageShowcaseScene => {
       inst.page.desk.tw.settle_pointer(down)
       inst.page.desk.tw.advance(dt, inst.reduced)
+      inst.page.bay.advance(dt, inst.reduced)
     }
     _ => ()
   }

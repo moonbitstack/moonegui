@@ -711,9 +711,91 @@ fn pg_build_home(
   decls : String,
 ) -> PgLayout {
   let b = PgBuilder::new(w, h, look, zh, topbar)
-  let mut y = pg_add_masthead(ui, b, data.mast)
+  let mob = b.w < 960.0
+  let mut y = 0.0
+  if !mob {
+    // Self-hosted interactive masthead: headline & CTAs on the left, live
+    // interactive moonegui widget/BI studio on the right above the fold.
+    let left_w = b.wrap * 0.49
+    let rx = b.x0 + b.wrap * 0.52
+    let rw = b.wrap * 0.48
+    let mut ly = b.topbar + 42.0
+    let eyebrow = pg_pick(data.mast.eyebrow, zh)
+    if eyebrow != "" {
+      pg_add_eyebrow(ui, b, b.x0, ly, eyebrow) |> ignore
+      ly += 30.0
+    }
+    let size = if b.w < 1120.0 { 54.0 } else { 66.0 }
+    let dfont = serif(size)
+    let dlh = size * 1.02
+    let d1 = pg_pick(data.mast.d1, zh)
+    if d1 != "" {
+      for line in wrap_text(ui, d1, dfont, left_w) {
+        pg_text(b, b.x0, ly, line, dfont, look.ink)
+        ly += dlh
+      }
+    }
+    let d2 = pg_pick(data.mast.d2, zh)
+    if d2 != "" {
+      for line in wrap_text(ui, d2, dfont, left_w) {
+        pg_text(b, b.x0, ly, line, dfont, look.accent)
+        ly += dlh
+      }
+    }
+    ly += 10.0
+    let lede = pg_pick(data.mast.lede, zh)
+    if lede != "" {
+      ly = pg_wrap_doc(
+        ui,
+        b,
+        b.x0,
+        ly,
+        left_w,
+        lede,
+        sans(14.8),
+        look.muted,
+        23.0,
+      )
+      ly += 10.0
+    }
+    if data.mast.buttons.length() > 0 {
+      let mut bx = b.x0
+      let mut by = ly + 6.0
+      let row_h = 32.0
+      for item in data.mast.buttons {
+        let label = if zh { item.1 } else { item.0 }
+        let kind = item.3
+        let bw = pg_button_width(ui, label, mono(9.8))
+        if bx > b.x0 && bx + bw > b.x0 + left_w {
+          bx = b.x0
+          by += row_h + 9.0
+        }
+        pg_add_button(ui, b, bx, by, label, kind, "nav\t" + item.2, 0.0)
+        |> ignore
+        bx += bw + 9.0
+      }
+      ly = by + row_h + 14.0
+    }
+    if data.mast.specs.length() > 0 {
+      let sh = pg_add_specs(ui, b, b.x0, ly, left_w, data.mast.specs)
+      ly += sh + 10.0
+    }
+    let hero_slot_h = 340.0
+    let hero_slot_y = b.topbar + 36.0
+    pg_slot(b, HeroLive, rect_of(rx, hero_slot_y, rw, hero_slot_h))
+    let mut ry = hero_slot_y + hero_slot_h + 14.0
+    if data.mast.chips.length() > 0 {
+      ry += pg_add_chips(ui, b, rx, ry, rw, data.mast.chips)
+    }
+    y = if ly > ry { ly } else { ry }
+  } else {
+    y = pg_add_masthead(ui, b, data.mast)
+    y += 18.0
+    pg_slot(b, HeroLive, rect_of(b.x0, y, b.wrap, 356.0))
+    y += 366.0
+  }
   // Live operations desk band.
-  y += if b.w < 760.0 { 38.0 } else { 62.0 }
+  y += if b.w < 760.0 { 32.0 } else { 46.0 }
   let cap_left = if zh {
     "实时引擎 · 这块画布运行着真实的帧循环"
   } else {
@@ -776,6 +858,30 @@ fn pg_build_home(
   if b.w >= 760.0 {
     y += 18.0
   }
+  // Multi-device interactive hardware bay (PS2 + Phone + Tablet + Desktop).
+  y += if b.w < 760.0 { 32.0 } else { 48.0 }
+  let bay_left = if zh {
+    "多设备交互台 · 同一状态实时同步至 PS2 / 手机 / 平板 / 电脑"
+  } else {
+    "Multi-device bay · one live state across PS2, phone, tablet and desktop"
+  }
+  pg_dot(b, b.x0 + 5.0, y + 6.0, 3.2, look.teal)
+  pg_tracked(b, b.x0 + 16.0, y, bay_left, mono(8.8), look.muted, 0.9)
+  let bay_right = "SCENE 02 / HARDWARE BAY"
+  let brw = tracked_width(ui, bay_right, mono(8.8), 0.9)
+  if b.wrap > 540.0 {
+    pg_tracked(b, b.x0 + b.wrap - brw, y, bay_right, mono(8.8), look.muted, 0.9)
+  }
+  y += 22.0
+  let bay_h = if b.wrap < 640.0 {
+    1260.0
+  } else if b.wrap < 900.0 {
+    880.0
+  } else {
+    430.0
+  }
+  pg_slot(b, DeviceBay, rect_of(b.x0, y, b.wrap, bay_h))
+  y += bay_h + 12.0
   // Features header.
   y += if b.w < 760.0 { 40.0 } else { 64.0 }
   let fk = data.fhead
@@ -1141,6 +1247,25 @@ fn pg_build_showcase(
 ) -> PgLayout {
   let b = PgBuilder::new(w, h, look, zh, topbar)
   let mut y = pg_add_masthead(ui, b, data.mast)
+  // Interactive multi-device hardware bay above the three exhibits.
+  y += if b.w < 760.0 { 26.0 } else { 42.0 }
+  let bay_cap = if zh {
+    "硬件联动台 · 点击 PS2 台面接管方向键与动作键，或拖动手机/平板/电脑同步控件"
+  } else {
+    "Hardware bay · click the PS2 deck for keyboard control or drive the synced phone, tablet and desktop"
+  }
+  pg_dot(b, b.x0 + 5.0, y + 6.0, 3.2, look.teal)
+  pg_tracked(b, b.x0 + 16.0, y, bay_cap, mono(8.8), look.muted, 0.9)
+  y += 22.0
+  let bay_h = if b.wrap < 640.0 {
+    1260.0
+  } else if b.wrap < 900.0 {
+    880.0
+  } else {
+    430.0
+  }
+  pg_slot(b, DeviceBay, rect_of(b.x0, y, b.wrap, bay_h))
+  y += bay_h + 14.0
   let mut first = true
   for ex in data.exhibits {
     y += if first { if b.w < 760.0 { 26.0 } else { 48.0 } } else { 30.0 }
