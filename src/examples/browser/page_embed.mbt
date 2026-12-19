@@ -431,7 +431,7 @@ fn draw_lab_in(
     corner=@paint.Corner::same(2.0),
   )
   let inner = preview.shrink(14.0)
-  lab_rebuild(lab)
+  lab.rebuild()
   let clipped = preview.shrink(1.0)
   ui.cell(
     ui.next_id("lab-body"),

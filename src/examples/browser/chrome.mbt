@@ -655,16 +655,19 @@ pub fn draw_header(
   let word_x = pad + mark + (if narrow { 8.0 } else { 10.0 })
   let word_y = if narrow { cy - word_size * 0.58 } else { cy - 20.0 }
   draw_wordmark(ui, word_x, word_y, "moonegui", word_size, look.ink) |> ignore
-  if !narrow {
+  let mut tag_w = 0.0
+  if !narrow && width >= 920.0 {
     let tag = if zh {
       "MOONBIT 即时模式界面"
     } else {
       "IMMEDIATE-MODE UI FOR MOONBIT"
     }
+    tag_w = tracked_width(ui, tag, mono(8.2), 1.15) + 1.0
     draw_tracked(ui, word_x + 1.0, cy + 6.0, tag, mono(8.2), look.muted, 1.15)
     |> ignore
   }
-  let brand_w = word_x + word_w - pad
+  let content_w = if tag_w > word_w { tag_w } else { word_w }
+  let brand_w = word_x + content_w - pad
   let brand_resp = hit_rect(
     ui,
     rect_of(pad - 2.0, cy - 20.0, brand_w + 4.0, 40.0),
