@@ -1,6 +1,6 @@
 name = "moonbitstack/moonegui"
 
-version = "0.5.2"
+version = "0.5.3"
 
 readme = "README.md"
 
@@ -39,10 +39,10 @@ description = "Immediate-mode graphical interfaces for MoonBit."
 source = "src"
 
 import {
-  "moonbitstack/moonsurf@0.1.3",
+  "moonbitstack/moonsurf@0.1.4",
   "moonbitstack/moonrgba@0.2.3",
   "moonbitstack/moonmath@0.4.1",
   "moonbitstack/moonfont@0.2.1",
   "moonbitstack/moonxml@0.2.2",
-  "moonbitstack/mooni18n@0.1.0",
+  "moonbitstack/mooni18n@0.1.1",
 }
