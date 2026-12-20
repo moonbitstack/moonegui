@@ -203,6 +203,10 @@ forwards browser events.
 - **Showcase** — [typewriter desk, widget wall and source lab](https://moonbitstack.github.io/moonegui/showcase.html)
 - **mooncakes.io** — [package page and versions](https://mooncakes.io/docs/moonbitstack/moonegui)
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, runs a parallel `conformance` job covering `moon prove src/laws`, and runs an `e2e` job exercising the rendered interface.
+
 ## License
 
 Apache-2.0.
