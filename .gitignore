@@ -6,3 +6,11 @@ target/
 screenshots/
 **/examples/*/pkg.generated.mbti
 docs/engine/
+*.lock
+package-lock.json
+pnpm-lock.json
+pnpm-lock.yaml
+yarn.lock
+node_modules/
+midscene_run/
+_e2e_report/
