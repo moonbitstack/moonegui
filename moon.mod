@@ -1,6 +1,6 @@
 name = "moonbitstack/moonegui"
 
-version = "0.5.4"
+version = "0.6.0"
 
 readme = "README.md"
 
@@ -31,7 +31,9 @@ keywords = [
   "input",
   "graphics",
   "toolkit",
-  "moonbit",
+  "egui",
+  "iced",
+  "imgui",
 ]
 
 description = "Immediate-mode graphical interfaces for MoonBit."
@@ -39,10 +41,10 @@ description = "Immediate-mode graphical interfaces for MoonBit."
 source = "src"
 
 import {
-  "moonbitstack/moonsurf@0.1.5",
-  "moonbitstack/moonrgba@0.2.3",
-  "moonbitstack/moonmath@0.4.2",
-  "moonbitstack/moonfont@0.2.2",
-  "moonbitstack/moonxml@0.2.2",
-  "moonbitstack/mooni18n@0.1.1",
+  "moonbitstack/moonsurf@0.2.0",
+  "moonbitstack/moonrgba@0.3.0",
+  "moonbitstack/moonmath@0.5.0",
+  "moonbitstack/moonfont@0.3.0",
+  "moonbitstack/moonxml@0.3.0",
+  "moonbitstack/mooni18n@0.2.0",
 }

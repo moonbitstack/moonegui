@@ -51,11 +51,11 @@ def check_files():
         if not (DOCS / rel).is_file():
             fail(f"missing docs/{rel}")
     for rel in [
-        "src/examples/browser/page_content.mbt",
-        "src/examples/browser/page_doc.mbt",
-        "src/examples/browser/page_build.mbt",
-        "src/examples/browser/page_scene.mbt",
-        "src/examples/browser/page_embed.mbt",
+        "src/examples/browser/pcontent.mbt",
+        "src/examples/browser/pdoc.mbt",
+        "src/examples/browser/pbuild.mbt",
+        "src/examples/browser/pscene.mbt",
+        "src/examples/browser/pembed.mbt",
         "src/examples/browser/chrome.mbt",
         "src/examples/browser/browser.mbt",
         "src/examples/browser/host.mbt",
@@ -255,10 +255,10 @@ def check_js():
 def check_chrome():
     browser = read(ROOT / "src" / "examples" / "browser" / "browser.mbt")
     host = read(ROOT / "src" / "examples" / "browser" / "host.mbt")
-    scene = read(ROOT / "src" / "examples" / "browser" / "page_scene.mbt")
-    build = read(ROOT / "src" / "examples" / "browser" / "page_build.mbt")
-    embed = read(ROOT / "src" / "examples" / "browser" / "page_embed.mbt")
-    doc = read(ROOT / "src" / "examples" / "browser" / "page_doc.mbt")
+    scene = read(ROOT / "src" / "examples" / "browser" / "pscene.mbt")
+    build = read(ROOT / "src" / "examples" / "browser" / "pbuild.mbt")
+    embed = read(ROOT / "src" / "examples" / "browser" / "pembed.mbt")
+    doc = read(ROOT / "src" / "examples" / "browser" / "pdoc.mbt")
     chrome = read(ROOT / "src" / "examples" / "browser" / "chrome.mbt")
     for export in [
         "set_page_content",
@@ -331,10 +331,10 @@ def check_chrome():
     if "Family::Serif" not in bridge:
         fail("surf/bridge.mbt: serif family not mapped")
     for src_name, text in [
-        ("page_scene.mbt", scene),
-        ("page_build.mbt", build),
-        ("page_embed.mbt", embed),
-        ("page_doc.mbt", doc),
+        ("pscene.mbt", scene),
+        ("pbuild.mbt", build),
+        ("pembed.mbt", embed),
+        ("pdoc.mbt", doc),
         ("chrome.mbt", chrome),
     ]:
         for mm in re.finditer(r"[\U0001F000-\U0001FAFF\u2600-\u26FF]", text):
