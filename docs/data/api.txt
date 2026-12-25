@@ -4,7 +4,7 @@ D2	every name.	每个名字。
 P	Generated from each package's interface file and doc comments, in package groups. Public values, types, methods, traits and errors in one searchable index.	从每个包的接口文件与文档注释自动生成，按包分组。公开值、类型、方法、trait 与错误都汇总在同一份可搜索索引中。
 S	Packages	包	14	0
 S	API items	API 条目	516	1
-S	Version	版本	v0.6.1	0
+S	Version	版本	v0.6.2	0
 C	GENERATED
 C	14 PACKAGES
 C	FILTERABLE
