@@ -122,6 +122,9 @@ jobs:
       - name: formal proof (moon prove)
         run: moon update && moon prove src/laws
 
+      - name: cross-implementation layout and surface conformance
+        run: python3 scripts/verify_conformance.py
+
   e2e:
     runs-on: ubuntu-26.04
     timeout-minutes: 15

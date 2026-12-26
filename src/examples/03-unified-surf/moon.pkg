@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/env",
   "moonbitstack/moonegui/surf",
   "moonbitstack/moonsurf/record",
   "moonbitstack/moonsurf/spec",

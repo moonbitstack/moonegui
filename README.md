@@ -205,7 +205,7 @@ forwards browser events.
 
 ## Conformance
 
-CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, runs a parallel `conformance` job covering `moon prove src/laws`, and runs an `e2e` job exercising the rendered interface.
+CI verifies all four targets (`wasm`, `wasm-gc`, `js`, `native`) on `ubuntu-26.04`, `macos-26`, and `windows-2025`, runs a parallel `conformance` job covering `moon prove src/laws` and `scripts/verify_conformance.py` (CSS box/margin/align/placer geometry equations, HTML-to-View memoization, Tab focus ring, 4-state theme resolution, and live `moonsurf/svg` XML validation via Python `xml.etree.ElementTree`), and runs an `e2e` job exercising the rendered browser interface.
 
 ## License
 

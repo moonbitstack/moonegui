@@ -11,3 +11,9 @@ import {
   "moonbitstack/moonsurf/spec",
   "moonbitstack/moonsurf/ui",
 }
+
+import {
+  "moonbitstack/moonegui/layout",
+  "moonbitstack/moonegui/view",
+  "moonbitstack/moonsurf/svg",
+} for "test"

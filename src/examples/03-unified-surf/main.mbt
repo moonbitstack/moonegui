@@ -43,7 +43,11 @@ fn main {
   )
   let svg = @svg.render(frame)
   let rec = @record.snapshot(frame)
-  println(
-    "count=\{runtime.model()} svg=\{svg.length()} rec=\{rec.length()} passes3d=\{frame.passes_3d.length()}",
-  )
+  if @env.args().contains("--svg") {
+    println(svg)
+  } else {
+    println(
+      "count=\{runtime.model()} svg=\{svg.length()} rec=\{rec.length()} passes3d=\{frame.passes_3d.length()}",
+    )
+  }
 }
