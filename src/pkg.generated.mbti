@@ -1,0 +1,122 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonegui"
+
+import {
+  "moonbitstack/moonegui/ctx",
+  "moonbitstack/moonegui/emath",
+  "moonbitstack/moonegui/hit",
+  "moonbitstack/moonegui/id",
+  "moonbitstack/moonegui/paint",
+  "moonbitstack/moonegui/style",
+  "moonbitstack/moonegui/surf",
+  "moonbitstack/moonegui/view",
+  "moonbitstack/moonsurf/spec",
+}
+
+// Values
+pub fn build_a11y_tree(@view.View) -> @view.A11yNode
+
+pub fn contrast_ratio(@paint.Color, @paint.Color) -> Double
+
+pub fn from_html(String, base_tag? : Int32) -> @view.View
+
+pub fn from_markdown(String, base_tag? : Int32) -> @view.View
+
+pub fn meets_aa(@paint.Color, @paint.Color, large_text? : Bool) -> Bool
+
+pub fn merge_layer(@style.StyleLayer, @style.StyleLayer) -> @style.StyleLayer
+
+pub fn merge_three(@style.StyleLayer, @style.StyleLayer, @style.StyleLayer) -> @style.StyleLayer
+
+pub fn occluded_by(@emath.Vec2, Int32, @hit.Rects) -> Bool
+
+pub fn oklch_to_color(Double, Double, Double, a? : Int32) -> @paint.Color
+
+pub fn oklch_tokens(@style.ThemeKind, hue? : Double) -> @style.ThemeTokens
+
+pub fn place_overlay12(@emath.Rect, @emath.Vec2, @emath.Rect, placement? : @hit.Placement12, offset? : Double) -> @emath.Rect
+
+pub fn resolve_theme(@style.ThemeMode, system_dark? : Bool, local_hour? : Int32) -> @style.ThemeKind
+
+pub fn route_event(Array[@view.Tag], (@view.Tag, @view.EventPhase) -> Bool) -> Array[@view.RouteStep]
+
+pub fn snap_dpr(Double, Double) -> Double
+
+pub fn step_for_target(@surf.EguiApp, @spec.RawInput, @surf.TargetProfile, passes_3d? : Array[@spec.Pass3D]) -> @spec.Frame
+
+pub fn tokens_for(@style.ThemeKind) -> @style.ThemeTokens
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @view {type A11yNode}
+
+pub using @paint {type Color}
+
+pub using @paint {type Corner}
+
+pub using @ctx {type Ctx}
+
+pub using @surf {type EguiApp}
+
+pub using @surf {type EguiEngine}
+
+pub using @view {type Event}
+
+pub using @view {type EventPhase}
+
+pub using @hit {type GestureConfig}
+
+pub using @hit {type GestureEvent}
+
+pub using @hit {type GestureState}
+
+pub using @id {type Id}
+
+pub using @view {type Interp}
+
+pub using @view {type KeyMap}
+
+pub using @ctx {type Localizer}
+
+pub using @style {type MotionValue}
+
+pub using @paint {type Painter}
+
+pub using @hit {type Placement12}
+
+pub using @hit {type Response}
+
+pub using @hit {type Sense}
+
+pub using @paint {type Shape}
+
+pub using @style {type SpringSpec}
+
+pub using @paint {type Stroke}
+
+pub using @ctx {type Style}
+
+pub using @style {type StyleLayer}
+
+pub using @view {type Tag}
+
+pub using @surf {type TargetProfile}
+
+pub using @ctx {type TextRole}
+
+pub using @style {type ThemeKind}
+
+pub using @style {type ThemeMode}
+
+pub using @style {type ThemeTokens}
+
+pub using @ctx {type Tone}
+
+pub using @ctx {type Ui}
+
+pub using @view {type View}
+
+// Traits

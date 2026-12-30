@@ -35,3 +35,15 @@ test "TreeView lazily expands and collapses branches" {
   assert_false(tv.toggle("r"))
   assert_eq(tv.visible_rows().length(), 1)
 }
+
+///|
+test "edit_ime_rect anchors below baseline and filter_combo_items filters" {
+  let r = @widget.edit_ime_rect(40.0, 10.0, 16.0)
+  assert_eq(r.min.x, 40.0)
+  assert_eq(r.min.y, 26.0)
+  assert_eq(r.height(), 16.0)
+  let hits = @widget.filter_combo_items(["Apple", "Banana", "Apricot"], "ap")
+  assert_eq(hits.length(), 2)
+  assert_eq(hits[0].0, 0)
+  assert_eq(hits[1].0, 2)
+}

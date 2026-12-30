@@ -26,6 +26,8 @@ pub fn merge_three(StyleLayer, StyleLayer, StyleLayer) -> StyleLayer
 
 pub fn oklch_to_color(Double, Double, Double, a? : Int32) -> @paint.Color
 
+pub fn oklch_tokens(ThemeKind, hue? : Double) -> ThemeTokens
+
 pub fn relative_luminance(@paint.Color) -> Double
 
 pub fn resolve_theme(ThemeMode, system_dark? : Bool, local_hour? : Int32) -> ThemeKind

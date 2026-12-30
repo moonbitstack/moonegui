@@ -49,7 +49,9 @@ pub fn drag_value(@ctx.Ui, Double, low? : Double, high? : Double, speed? : Doubl
 
 pub fn drag_value_size(@ctx.Ui, Double) -> @emath.Vec2
 
-pub fn edit(@ctx.Ui, String, hint? : String, width? : Double, salt? : String) -> (String, @hit.Response)
+pub fn edit(@ctx.Ui, String, hint? : String, width? : Double, salt? : String, mask? : Bool, preedit? : String) -> (String, @hit.Response)
+
+pub fn edit_ime_rect(Double, Double, Double) -> @emath.Rect
 
 pub fn edit_size(@ctx.Ui, Double) -> @emath.Vec2
 
@@ -94,6 +96,8 @@ pub fn scroll_area(@ctx.Ui, Double, Double, Double, (@ctx.Ui) -> Unit, salt? : S
 pub fn scroll_bar_width() -> Double
 
 pub fn scroll_thumb(Double, Double, Double, Double, min_thumb? : Double) -> (Double, Double)
+
+pub fn searchable_combo(@ctx.Ui, Array[String], String, Int32, Bool, hint? : String, width? : Double, salt? : String) -> (String, Int32, Bool, @hit.Response)
 
 pub fn separator(@ctx.Ui) -> @hit.Response
 

@@ -6,4 +6,6 @@
 // able to run — and be tested — where there is no screen at all.
 import {
   "moonbitstack/moonegui/emath",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
 }

@@ -7,4 +7,5 @@ import {
   "moonbitstack/moonegui/emath",
   "moonbitstack/moonegui/id",
   "moonbitstack/moonegui/input",
+  "moonbitstack/moonsurf/spec",
 }

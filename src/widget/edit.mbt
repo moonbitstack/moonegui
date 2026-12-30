@@ -20,6 +20,8 @@ pub fn edit(
   hint~ : String = "",
   width~ : Double = 200,
   salt~ : String = "edit",
+  mask~ : Bool = false,
+  preedit~ : String = "",
 ) -> (String, @hit.Response) {
   let style = ui.style()
   let back = ui.ctx().backend()
@@ -166,24 +168,56 @@ pub fn edit(
       fill=style.accent.with_alpha(96),
     )
   }
-  if out == "" && hint != "" {
+  if out == "" && preedit == "" && hint != "" {
     inside.galley(
       { x: inner.min.x, y: baseline, },
       @text.line(back, hint, font),
       style.weak_text,
     )
   } else {
+    let shown = if mask {
+      let sb = StringBuilder()
+      for _ in out {
+        sb.write_char('•')
+      }
+      sb.to_string()
+    } else {
+      out
+    }
     inside.galley(
       { x: inner.min.x - offset, y: baseline, },
-      @text.line(back, out, font),
+      @text.line(back, shown, font),
       style.text_for(response),
     )
+    if preedit != "" {
+      let caret_x = inner.min.x + @text.x_at(back, shown, font, at) - offset
+      let pre_w = back.measure(preedit, font).x
+      inside.galley(
+        { x: caret_x, y: baseline, },
+        @text.line(back, preedit, font),
+        style.text,
+      )
+      inside.line(
+        { x: caret_x, y: baseline + line_height, },
+        { x: caret_x + pre_w, y: baseline + line_height, },
+        @paint.Stroke::new(1, style.accent),
+      )
+    }
   }
   if response.focused && response.enabled {
     // A steady caret rather than a blinking one: a blink would make every frame
     // depend on the clock, and a library that repaints for ever is a worse
     // default than one whose caret does not wink.
-    let caret = inner.min.x + @text.x_at(back, out, font, at) - offset
+    let caret_src = if mask {
+      let sb = StringBuilder()
+      for _ in out {
+        sb.write_char('•')
+      }
+      sb.to_string()
+    } else {
+      out
+    }
+    let caret = inner.min.x + @text.x_at(back, caret_src, font, at) - offset
     inside.line(
       { x: caret, y: baseline, },
       { x: caret, y: baseline + line_height, },
@@ -191,6 +225,19 @@ pub fn edit(
     )
   }
   (out, response)
+}
+
+///|
+/// Compute the IME candidate anchor rectangle beneath an input caret.
+pub fn edit_ime_rect(
+  caret_x : Double,
+  baseline_y : Double,
+  line_h : Double,
+) -> @emath.Rect {
+  @emath.Rect::at({ x: caret_x, y: baseline_y + line_h, }, {
+    x: 1.0,
+    y: line_h,
+  })
 }
 
 ///|

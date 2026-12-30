@@ -163,3 +163,11 @@ test "the painter collects every kind of shape and forgets them on clear" {
   painter.clear()
   assert_eq(painter.count(), 0)
 }
+
+///|
+test "paint color and rect roundtrip with moonrgba and moonmath" {
+  let c = @paint.Color::rgba(32, 128, 224, 255)
+  assert_eq(@paint.Color::from_rgba(c.to_rgba()), c)
+  let r = @emath.Rect::at({ x: 10.0, y: 20.0, }, { x: 80.0, y: 40.0, })
+  assert_eq(@paint.from_math_rect(@paint.to_math_rect(r)), r)
+}

@@ -58,6 +58,50 @@ pub fn Color::lerp(self : Color, other : Color, t : Double) -> Color {
 }
 
 ///|
+/// Convert this colour to a canonical `@moonrgba.Color`.
+pub fn Color::to_rgba(self : Color) -> @moonrgba.Color {
+  @moonrgba.Color::rgb(self.r, self.g, self.b, alpha=self.a.to_double() / 255.0)
+}
+
+///|
+/// Build a paint `Color` from a canonical `@moonrgba.Color`.
+pub fn Color::from_rgba(c : @moonrgba.Color) -> Color {
+  let (r, g, b) = c.rgb8()
+  let a = (c.alpha * 255.0 + 0.5).to_int()
+  Color::rgba(r, g, b, a)
+}
+
+///|
+/// Convert a paint point to `@moonmath.Vec2`.
+pub fn to_math_vec2(v : @emath.Vec2) -> @moonmath.Vec2 {
+  @moonmath.Vec2::new(Float::from_double(v.x), Float::from_double(v.y))
+}
+
+///|
+/// Convert a `@moonmath.Vec2` to a paint point.
+pub fn from_math_vec2(v : @moonmath.Vec2) -> @emath.Vec2 {
+  { x: v.x.to_double(), y: v.y.to_double(), }
+}
+
+///|
+/// Convert a paint rectangle to `@moonmath.Rect`.
+pub fn to_math_rect(r : @emath.Rect) -> @moonmath.Rect {
+  @moonmath.Rect::new(
+    to_math_vec2(r.min),
+    @moonmath.Vec2::new(
+      Float::from_double(r.max.x - r.min.x),
+      Float::from_double(r.max.y - r.min.y),
+    ),
+  )
+}
+
+///|
+/// Convert a `@moonmath.Rect` to a paint rectangle.
+pub fn from_math_rect(r : @moonmath.Rect) -> @emath.Rect {
+  @emath.Rect::at(from_math_vec2(r.origin), from_math_vec2(r.size))
+}
+
+///|
 /// A line: how thick and what colour.
 #derive(Eq, Debug)
 pub(all) struct Stroke {

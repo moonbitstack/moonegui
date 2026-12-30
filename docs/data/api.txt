@@ -2,12 +2,63 @@ H	Reference · 03	参考 · 03
 D1	Every package,	每个包，
 D2	every name.	每个名字。
 P	Generated from each package's interface file and doc comments, in package groups. Public values, types, methods, traits and errors in one searchable index.	从每个包的接口文件与文档注释自动生成，按包分组。公开值、类型、方法、trait 与错误都汇总在同一份可搜索索引中。
-S	Packages	包	16	0
-S	API items	API 条目	778	1
-S	Version	版本	v0.7.1	0
+S	Packages	包	17	0
+S	API items	API 条目	839	1
+S	Version	版本	v0.7.2	0
 C	GENERATED
-C	16 PACKAGES
+C	17 PACKAGES
 C	FILTERABLE
+PKG	moonbitstack/moonegui
+DECL	pub fn build_a11y_tree(@view.View) -> @view.A11yNode	
+DECL	pub fn contrast_ratio(@paint.Color, @paint.Color) -> Double	
+DECL	pub fn from_html(String, base_tag? : Int32) -> @view.View	
+DECL	pub fn from_markdown(String, base_tag? : Int32) -> @view.View	
+DECL	pub fn meets_aa(@paint.Color, @paint.Color, large_text? : Bool) -> Bool	
+DECL	pub fn merge_layer(@style.StyleLayer, @style.StyleLayer) -> @style.StyleLayer	
+DECL	pub fn merge_three(@style.StyleLayer, @style.StyleLayer, @style.StyleLayer) -> @style.StyleLayer	
+DECL	pub fn occluded_by(@emath.Vec2, Int32, @hit.Rects) -> Bool	
+DECL	pub fn oklch_to_color(Double, Double, Double, a? : Int32) -> @paint.Color	
+DECL	pub fn oklch_tokens(@style.ThemeKind, hue? : Double) -> @style.ThemeTokens	
+DECL	pub fn place_overlay12(@emath.Rect, @emath.Vec2, @emath.Rect, placement? : @hit.Placement12, offset? : Double) -> @emath.Rect	
+DECL	pub fn resolve_theme(@style.ThemeMode, system_dark? : Bool, local_hour? : Int32) -> @style.ThemeKind	
+DECL	pub fn route_event(Array[@view.Tag], (@view.Tag, @view.EventPhase) -> Bool) -> Array[@view.RouteStep]	
+DECL	pub fn snap_dpr(Double, Double) -> Double	
+DECL	pub fn step_for_target(@surf.EguiApp, @spec.RawInput, @surf.TargetProfile, passes_3d? : Array[@spec.Pass3D]) -> @spec.Frame	
+DECL	pub fn tokens_for(@style.ThemeKind) -> @style.ThemeTokens	
+DECL	pub using @view {type A11yNode}	
+DECL	pub using @paint {type Color}	
+DECL	pub using @paint {type Corner}	
+DECL	pub using @ctx {type Ctx}	
+DECL	pub using @surf {type EguiApp}	
+DECL	pub using @surf {type EguiEngine}	
+DECL	pub using @view {type Event}	
+DECL	pub using @view {type EventPhase}	
+DECL	pub using @hit {type GestureConfig}	
+DECL	pub using @hit {type GestureEvent}	
+DECL	pub using @hit {type GestureState}	
+DECL	pub using @id {type Id}	
+DECL	pub using @view {type Interp}	
+DECL	pub using @view {type KeyMap}	
+DECL	pub using @ctx {type Localizer}	
+DECL	pub using @style {type MotionValue}	
+DECL	pub using @paint {type Painter}	
+DECL	pub using @hit {type Placement12}	
+DECL	pub using @hit {type Response}	
+DECL	pub using @hit {type Sense}	
+DECL	pub using @paint {type Shape}	
+DECL	pub using @style {type SpringSpec}	
+DECL	pub using @paint {type Stroke}	
+DECL	pub using @ctx {type Style}	
+DECL	pub using @style {type StyleLayer}	
+DECL	pub using @view {type Tag}	
+DECL	pub using @surf {type TargetProfile}	
+DECL	pub using @ctx {type TextRole}	
+DECL	pub using @style {type ThemeKind}	
+DECL	pub using @style {type ThemeMode}	
+DECL	pub using @style {type ThemeTokens}	
+DECL	pub using @ctx {type Tone}	
+DECL	pub using @ctx {type Ui}	
+DECL	pub using @view {type View}	
 PKG	moonbitstack/moonegui/back
 DECL	pub fn number(Double) -> String	A number, printed as sixty-fourths. Snapshots are compared across four backends, and a floating point number does not print the same on all of them. Rounding to a fixed point first removes the question: what reaches a snapshot is always an integer.
 DECL	pub fn play(Array[@paint.Clipped], &Backend) -> Unit	Hand a frame's shapes to a backend, in order. A shape carries the rectangle it may draw inside, and the painter already removed the ones that could not be seen, so this pushes a clip only when a shape really straddles an edge.
@@ -170,6 +221,8 @@ DECL	pub fn snap_dpr(Double, Double) -> Double	Snap a logical coordinate to the 
 DECL	pub(all) struct GestureConfig {\n  drag_threshold : Double\n  double_click_time : Double\n  double_click_dist : Double\n}	Thresholds for pointer click, double-click, and drag recognition.
 DECL	pub(all) enum GestureEvent {\n  None\n  Click(@emath.Vec2)\n  DoubleClick(@emath.Vec2)\n  DragStart(@emath.Vec2)\n  DragMove(@emath.Vec2, @emath.Vec2)\n  DragEnd(@emath.Vec2)\n  PinchZoom(scale~ : Double, pan~ : @emath.Vec2)\n}	Recognized gesture output emitted for one pointer step.
 DECL	pub struct GestureState {\n  config : GestureConfig\n  mut down : Bool\n  mut down_pos : @emath.Vec2\n  mut last_pos : @emath.Vec2\n  mut dragging : Bool\n  mut last_click_time : Double\n  mut last_click_pos : @emath.Vec2\n  mut last_pressure : Double\n  mut prev_pinch_dist : Double?\n  mut prev_pinch_center : @emath.Vec2?\n}	Stateful pointer and multi-touch gesture recognizer.
+DECL	pub fn GestureState::feed_event(Self, @spec.Event, Double) -> GestureEvent	Feed a single `@moonsurf/spec.Event` directly into the gesture state machine.
+DECL	pub fn GestureState::feed_raw(Self, @spec.RawInput) -> Array[GestureEvent]	Process all pointer/touch/gesture events from a `@moonsurf/spec.RawInput`.
 DECL	pub fn GestureState::new(config? : GestureConfig) -> Self	Create an idle gesture recognizer.
 DECL	pub fn GestureState::pointer_down(Self, @emath.Vec2, pressure? : Double) -> Unit	Handle primary pointer press.
 DECL	pub fn GestureState::pointer_move(Self, @emath.Vec2, pressure? : Double) -> GestureEvent	Handle primary pointer move; returns drag event once threshold is exceeded.
@@ -390,8 +443,12 @@ DECL	pub fn[T] UndoRing::undo(Self[T]) -> T?	Step backward one snapshot if possi
 PKG	moonbitstack/moonegui/paint
 DECL	pub let body : FontId	The default font.
 DECL	pub let clear : Color	Nothing at all: a shape filled with this is not drawn.
+DECL	pub fn from_math_rect(@moonmath.Rect) -> @emath.Rect	Convert a `@moonmath.Rect` to a paint rectangle.
+DECL	pub fn from_math_vec2(@moonmath.Vec2) -> @emath.Vec2	Convert a `@moonmath.Vec2` to a paint point.
 DECL	pub let no_stroke : Stroke	No line at all.
 DECL	pub let square : Corner	Square corners.
+DECL	pub fn to_math_rect(@emath.Rect) -> @moonmath.Rect	Convert a paint rectangle to `@moonmath.Rect`.
+DECL	pub fn to_math_vec2(@emath.Vec2) -> @moonmath.Vec2	Convert a paint point to `@moonmath.Vec2`.
 DECL	pub let unclipped : @emath.Rect	A rectangle large enough to contain anything, which is what "no clipping" means when clipping is a rectangle.
 DECL	pub(all) struct Clipped {\n  clip : @emath.Rect\n  shape : Shape\n}	A shape and the rectangle it may draw inside.
 DECL	pub fn Clipped::equal(Self, Self) -> Bool	
@@ -399,6 +456,7 @@ DECL	pub fn Clipped::not_equal(Self, Self) -> Bool
 DECL	pub fn Clipped::to_repr(Self) -> @debug.Repr	
 DECL	pub(all) struct Color {\n  r : Int32\n  g : Int32\n  b : Int32\n  a : Int32\n}	A colour with an alpha channel, each component from 0 to 255.
 DECL	pub fn Color::equal(Self, Self) -> Bool	
+DECL	pub fn Color::from_rgba(@moonrgba.Color) -> Self	Build a paint `Color` from a canonical `@moonrgba.Color`.
 DECL	pub fn Color::grey(Int32) -> Self	A grey.
 DECL	pub fn Color::is_clear(Self) -> Bool	True when the colour would not change anything it was drawn over.
 DECL	pub fn Color::lerp(Self, Self, Double) -> Self	Mix two colours, `t` running from zero (all `self`) to one (all `other`).
@@ -406,6 +464,7 @@ DECL	pub fn Color::not_equal(Self, Self) -> Bool
 DECL	pub fn Color::rgb(Int32, Int32, Int32) -> Self	An opaque colour.
 DECL	pub fn Color::rgba(Int32, Int32, Int32, Int32) -> Self	A colour with an alpha channel.
 DECL	pub fn Color::to_repr(Self) -> @debug.Repr	
+DECL	pub fn Color::to_rgba(Self) -> @moonrgba.Color	Convert this colour to a canonical `@moonrgba.Color`.
 DECL	pub fn Color::with_alpha(Self, Int32) -> Self	The same colour at a different opacity.
 DECL	pub(all) struct Corner {\n  nw : Double\n  ne : Double\n  se : Double\n  sw : Double\n}	How round each corner of a rectangle is.
 DECL	pub fn Corner::equal(Self, Self) -> Bool	
@@ -465,6 +524,7 @@ DECL	pub fn meets_aa(@paint.Color, @paint.Color, large_text? : Bool) -> Bool	Tru
 DECL	pub fn merge_layer(StyleLayer, StyleLayer) -> StyleLayer	Overlay `top` over `base` (right-biased, associative, idempotent).
 DECL	pub fn merge_three(StyleLayer, StyleLayer, StyleLayer) -> StyleLayer	Resolve three-layer configuration with strict precedence `Preset < Config < Flat`.
 DECL	pub fn oklch_to_color(Double, Double, Double, a? : Int32) -> @paint.Color	Convert perceptual Oklch `(l in 0..1, c >= 0, h in degrees)` to sRGB `@paint.Color`.
+DECL	pub fn oklch_tokens(ThemeKind, hue? : Double) -> ThemeTokens	Derive perceptually uniform WCAG AA `ThemeTokens` from Oklch lightness/chroma steps around `hue` degrees (defaults to `260.0` cool blue).
 DECL	pub fn relative_luminance(@paint.Color) -> Double	Relative luminance per WCAG 2.1 in `[0.0, 1.0]`.
 DECL	pub fn resolve_theme(ThemeMode, system_dark? : Bool, local_hour? : Int32) -> ThemeKind	Resolve a `ThemeMode` into a concrete `ThemeKind`. `Scheduled` uses dark mode when `local_hour >= 19 || local_hour < 7`.
 DECL	pub fn to_rgba(@paint.Color) -> @moonrgba.Color	Convert a `@paint.Color` to `@moonrgba.Color`.
@@ -626,7 +686,8 @@ DECL	pub fn control_size(@ctx.Ui, @emath.Vec2) -> @emath.Vec2	The size a control
 DECL	pub fn days_in_month(Int32, Int32) -> Int32	Number of days in `(year, month)`.
 DECL	pub fn drag_value(@ctx.Ui, Double, low? : Double, high? : Double, speed? : Double, width? : Double, digits? : Int32, salt? : String) -> (Double, @hit.Response)	A number written in a box, changed by dragging the box sideways or with the arrow keys. The keyboard steps by one and the drag by `speed` per pixel, so a field can be given a range where one pixel is a tenth of a unit and the keyboard still lands on integers.
 DECL	pub fn drag_value_size(@ctx.Ui, Double) -> @emath.Vec2	How wide a number you can drag is.
-DECL	pub fn edit(@ctx.Ui, String, hint? : String, width? : Double, salt? : String) -> (String, @hit.Response)	A single line of editable text. The string goes in and the edited string comes out; what stays behind between frames is only the caret, which is kept under the widget's id. The text itself belongs to the caller, so two fields showing the same string stay in step without anything having to be told about it.
+DECL	pub fn edit(@ctx.Ui, String, hint? : String, width? : Double, salt? : String, mask? : Bool, preedit? : String) -> (String, @hit.Response)	A single line of editable text. The string goes in and the edited string comes out; what stays behind between frames is only the caret, which is kept under the widget's id. The text itself belongs to the caller, so two fields showing the same string stay in step without anything having to be told about it.
+DECL	pub fn edit_ime_rect(Double, Double, Double) -> @emath.Rect	Compute the IME candidate anchor rectangle beneath an input caret.
 DECL	pub fn edit_size(@ctx.Ui, Double) -> @emath.Vec2	How big a single-line field is.
 DECL	pub fn filter_combo_items(Array[String], String) -> Array[(Int32, String)]	Filter combo items by ASCII/case-insensitive substring query.
 DECL	pub fn fuzzy_match(String, String) -> (Int32, Array[Int32])?	Subsequence fuzzy match scoring that never splits UTF-16 surrogate pairs. Returns `None` when `query` is not a subsequence of `candidate`.
@@ -649,6 +710,7 @@ DECL	pub fn row_height(@ctx.Ui) -> Double	How tall a row of a list or a table is
 DECL	pub fn scroll_area(@ctx.Ui, Double, Double, Double, (@ctx.Ui) -> Unit, salt? : String) -> (Double, @hit.Response)	A region that shows part of something taller, with a bar that says how much of it is showing. The offset is the caller's state and the content's height is the caller's answer, so this asks for both and gives back what the pointer and the wheel did to them. What is drawn inside is clipped to the window, not to the whole content, which is the one thing a scrolling region cannot express in terms of where its children go.
 DECL	pub fn scroll_bar_width() -> Double	How wide the bar of a scrolling area is.
 DECL	pub fn scroll_thumb(Double, Double, Double, Double, min_thumb? : Double) -> (Double, Double)	Compute custom scrollbar thumb rectangle `(pos, len)` along a track of `track_len`.
+DECL	pub fn searchable_combo(@ctx.Ui, Array[String], String, Int32, Bool, hint? : String, width? : Double, salt? : String) -> (String, Int32, Bool, @hit.Response)	Searchable combo box pairing a query text input with filtered choices.
 DECL	pub fn separator(@ctx.Ui) -> @hit.Response	Draw a rule across the region.
 DECL	pub fn separator_height(@ctx.Ui) -> Double	How tall a separator is, the gap below it included.
 DECL	pub fn slider(@ctx.Ui, Double, low? : Double, high? : Double, width? : Double, salt? : String) -> (Double, @hit.Response)	A handle on a track, dragged to choose a number between two others. Dragging is what a slider is for, and a drag is the one interaction that cannot be answered from a single frame: the pointer is matched to the handle on the frame the button went down, and every frame after that belongs to the same handle whether the pointer is still over it or not.

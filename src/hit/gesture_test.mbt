@@ -69,3 +69,26 @@ test "place_overlay12 flips bottom-right context menu inside viewport" {
   assert_true(placed.min.x >= vp.min.x && placed.max.x <= vp.max.x)
   assert_true(placed.min.y >= vp.min.y && placed.max.y <= vp.max.y)
 }
+
+///|
+test "GestureState::feed_raw consumes moonsurf RawInput pointer events" {
+  let g = @hit.GestureState::new()
+  let raw = @spec.RawInput::new(@spec.Viewport::new(320.0, 240.0), now=1.5, events=[
+    @spec.Event::Pointer(
+      kind=Down,
+      x=20.0,
+      y=30.0,
+      button=Some(Primary),
+      mods=@spec.Modifiers::none(),
+    ),
+    @spec.Event::Pointer(
+      kind=Up,
+      x=20.0,
+      y=30.0,
+      button=Some(Primary),
+      mods=@spec.Modifiers::none(),
+    ),
+  ])
+  let events = g.feed_raw(raw)
+  assert_eq(events, [Click({ x: 20.0, y: 30.0, })])
+}

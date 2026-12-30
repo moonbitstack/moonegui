@@ -6,6 +6,7 @@ import {
   "moonbitstack/moonegui/emath",
   "moonbitstack/moonegui/id",
   "moonbitstack/moonegui/input",
+  "moonbitstack/moonsurf/spec",
 }
 
 // Values
@@ -64,6 +65,8 @@ pub struct GestureState {
   mut prev_pinch_dist : Double?
   mut prev_pinch_center : @emath.Vec2?
 }
+pub fn GestureState::feed_event(Self, @spec.Event, Double) -> GestureEvent
+pub fn GestureState::feed_raw(Self, @spec.RawInput) -> Array[GestureEvent]
 pub fn GestureState::new(config? : GestureConfig) -> Self
 pub fn GestureState::pointer_down(Self, @emath.Vec2, pressure? : Double) -> Unit
 pub fn GestureState::pointer_move(Self, @emath.Vec2, pressure? : Double) -> GestureEvent

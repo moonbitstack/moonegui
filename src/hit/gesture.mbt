@@ -201,3 +201,86 @@ pub fn GestureState::update_touches(
   self.prev_pinch_center = Some(center)
   out
 }
+
+///|
+/// Feed a single `@moonsurf/spec.Event` directly into the gesture state machine.
+pub fn GestureState::feed_event(
+  self : GestureState,
+  ev : @spec.Event,
+  time : Double,
+) -> GestureEvent {
+  match ev {
+    @spec.Event::Pointer(kind~, x~, y~, ..) => {
+      let pos : @emath.Vec2 = { x, y, }
+      match kind {
+        @spec.PointerKind::Down => {
+          self.pointer_down(pos)
+          None
+        }
+        @spec.PointerKind::Move => self.pointer_move(pos)
+        @spec.PointerKind::Up => self.pointer_up(pos, time)
+        @spec.PointerKind::Cancel => {
+          self.down = false
+          self.dragging = false
+          None
+        }
+      }
+    }
+    @spec.Event::PointerInput(kind~, x~, y~, pressure~, ..) => {
+      let pos : @emath.Vec2 = { x, y, }
+      match kind {
+        @spec.PointerKind::Down => {
+          self.pointer_down(pos, pressure~)
+          None
+        }
+        @spec.PointerKind::Move => self.pointer_move(pos, pressure~)
+        @spec.PointerKind::Up => self.pointer_up(pos, time)
+        @spec.PointerKind::Cancel => {
+          self.down = false
+          self.dragging = false
+          None
+        }
+      }
+    }
+    @spec.Event::Touch(kind~, x~, y~, pressure~, ..) => {
+      let pos : @emath.Vec2 = { x, y, }
+      match kind {
+        @spec.PointerKind::Down => {
+          self.pointer_down(pos, pressure~)
+          None
+        }
+        @spec.PointerKind::Move => self.pointer_move(pos, pressure~)
+        @spec.PointerKind::Up => self.pointer_up(pos, time)
+        @spec.PointerKind::Cancel => {
+          self.down = false
+          self.dragging = false
+          None
+        }
+      }
+    }
+    @spec.Event::Gesture(kind~, ..) =>
+      match kind {
+        @spec.GestureKind::Pinch(scale~) => PinchZoom(scale~, pan=@emath.zero)
+        @spec.GestureKind::Pan(dx~, dy~) =>
+          PinchZoom(scale=1.0, pan={ x: dx, y: dy, })
+        @spec.GestureKind::Rotate(..) => None
+      }
+    _ => None
+  }
+}
+
+///|
+/// Process all pointer/touch/gesture events from a `@moonsurf/spec.RawInput`.
+pub fn GestureState::feed_raw(
+  self : GestureState,
+  raw : @spec.RawInput,
+) -> Array[GestureEvent] {
+  let out : Array[GestureEvent] = []
+  for ev in raw.events {
+    let g = self.feed_event(ev, raw.now)
+    if g != None {
+      out.push(g)
+    }
+  }
+  out
+}

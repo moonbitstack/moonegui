@@ -18,6 +18,9 @@ test "theme tokens meet WCAG AA contrast" {
   for kind in [@style.ThemeKind::Light, Dark, HighContrast] {
     let tok = @style.tokens_for(kind)
     assert_true(@style.meets_aa(tok.text, tok.background))
+    let otok = @style.oklch_tokens(kind, hue=240.0)
+    assert_true(@style.meets_aa(otok.text, otok.background))
+    assert_true(@style.meets_aa(otok.weak_text, otok.background))
   }
 }
 

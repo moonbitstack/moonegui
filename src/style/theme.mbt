@@ -255,3 +255,54 @@ pub fn merge_three(
 ) -> StyleLayer {
   merge_layer(merge_layer(preset, config), flat)
 }
+
+///|
+/// Derive perceptually uniform WCAG AA `ThemeTokens` from Oklch lightness/chroma
+/// steps around `hue` degrees (defaults to `260.0` cool blue).
+pub fn oklch_tokens(kind : ThemeKind, hue~ : Double = 260.0) -> ThemeTokens {
+  match kind {
+    Light => {
+      let background = oklch_to_color(0.985, 0.004, hue)
+      let text = oklch_to_color(0.2, 0.015, hue)
+      let weak_text = oklch_to_color(0.45, 0.018, hue)
+      let surface = oklch_to_color(0.945, 0.008, hue)
+      let hovered = oklch_to_color(0.9, 0.012, hue)
+      let active = oklch_to_color(0.84, 0.016, hue)
+      let accent = oklch_to_color(0.5, 0.16, hue)
+      let border = oklch_to_color(0.8, 0.014, hue)
+      {
+        kind,
+        text,
+        weak_text,
+        background,
+        surface,
+        hovered,
+        active,
+        accent,
+        border,
+      }
+    }
+    Dark => {
+      let background = oklch_to_color(0.18, 0.012, hue)
+      let text = oklch_to_color(0.93, 0.006, hue)
+      let weak_text = oklch_to_color(0.72, 0.012, hue)
+      let surface = oklch_to_color(0.24, 0.014, hue)
+      let hovered = oklch_to_color(0.3, 0.016, hue)
+      let active = oklch_to_color(0.36, 0.018, hue)
+      let accent = oklch_to_color(0.72, 0.14, hue)
+      let border = oklch_to_color(0.4, 0.016, hue)
+      {
+        kind,
+        text,
+        weak_text,
+        background,
+        surface,
+        hovered,
+        active,
+        accent,
+        border,
+      }
+    }
+    HighContrast => tokens_for(HighContrast)
+  }
+}
