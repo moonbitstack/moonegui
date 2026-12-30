@@ -105,3 +105,72 @@ pub fn tabs(
   }
   (out, response)
 }
+
+///|
+/// Draggable split divider state clamped to `[0.1, 0.9]` with double-click reset.
+pub struct SplitState {
+  mut ratio : Double
+  default_ratio : Double
+  vertical : Bool
+}
+
+///|
+/// Create a `SplitState` with default ratio `0.5`.
+pub fn SplitState::new(
+  default_ratio~ : Double = 0.5,
+  vertical~ : Bool = false,
+) -> SplitState {
+  let r = @emath.clamp(default_ratio, 0.1, 0.9)
+  { ratio: r, default_ratio: r, vertical, }
+}
+
+///|
+/// Drag the divider by `delta` pixels inside a total span of `total_size`.
+pub fn SplitState::drag(
+  self : SplitState,
+  delta : Double,
+  total_size : Double,
+) -> Double {
+  if total_size > 1.0 {
+    self.ratio = @emath.clamp(self.ratio + delta / total_size, 0.1, 0.9)
+  }
+  self.ratio
+}
+
+///|
+/// Reset split ratio back to `default_ratio` (e.g. on divider double-click).
+pub fn SplitState::reset(self : SplitState) -> Double {
+  self.ratio = self.default_ratio
+  self.ratio
+}
+
+///|
+/// Partition `area` into `(first, divider, second)` rectangles.
+pub fn SplitState::rects(
+  self : SplitState,
+  area : @emath.Rect,
+  bar~ : Double = 4.0,
+) -> (@emath.Rect, @emath.Rect, @emath.Rect) {
+  let b = if bar > 0.0 { bar } else { 0.0 }
+  if self.vertical {
+    let h = most(0.0, area.height() - b)
+    let y1 = area.min.y + h * self.ratio
+    let first = @emath.Rect::of(area.min, { x: area.max.x, y: y1, })
+    let div = @emath.Rect::of({ x: area.min.x, y: y1, }, {
+      x: area.max.x,
+      y: y1 + b,
+    })
+    let second = @emath.Rect::of({ x: area.min.x, y: y1 + b, }, area.max)
+    (first, div, second)
+  } else {
+    let w = most(0.0, area.width() - b)
+    let x1 = area.min.x + w * self.ratio
+    let first = @emath.Rect::of(area.min, { x: x1, y: area.max.y, })
+    let div = @emath.Rect::of({ x: x1, y: area.min.y, }, {
+      x: x1 + b,
+      y: area.max.y,
+    })
+    let second = @emath.Rect::of({ x: x1 + b, y: area.min.y, }, area.max)
+    (first, div, second)
+  }
+}

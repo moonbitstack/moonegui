@@ -5,6 +5,7 @@
 // happened. A widget that holds a value takes the old one and returns the new
 // one, so nothing here needs a mutable reference or a callback.
 import {
+  "moonbitlang/core/math",
   "moonbitstack/moonegui/back",
   "moonbitstack/moonegui/ctx",
   "moonbitstack/moonegui/emath",

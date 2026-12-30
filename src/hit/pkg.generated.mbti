@@ -13,6 +13,8 @@ pub let click : Sense
 
 pub let click_and_drag : Sense
 
+pub let default_gesture : GestureConfig
+
 pub let drag : Sense
 
 pub let hover : Sense
@@ -21,17 +23,75 @@ pub let inert : Sense
 
 pub fn interact(WidgetRect, @id.Id, @id.Id, @id.Id, @id.Id, @input.State) -> Response
 
+pub fn occluded_by(@emath.Vec2, Int32, Rects) -> Bool
+
 pub fn place_overlay(@emath.Rect, @emath.Vec2, @emath.Rect, placement? : Placement, offset? : Double) -> @emath.Rect
+
+pub fn place_overlay12(@emath.Rect, @emath.Vec2, @emath.Rect, placement? : Placement12, offset? : Double) -> @emath.Rect
+
+pub fn snap_dpr(Double, Double) -> Double
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct GestureConfig {
+  drag_threshold : Double
+  double_click_time : Double
+  double_click_dist : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum GestureEvent {
+  None
+  Click(@emath.Vec2)
+  DoubleClick(@emath.Vec2)
+  DragStart(@emath.Vec2)
+  DragMove(@emath.Vec2, @emath.Vec2)
+  DragEnd(@emath.Vec2)
+  PinchZoom(scale~ : Double, pan~ : @emath.Vec2)
+}
+
+pub struct GestureState {
+  config : GestureConfig
+  mut down : Bool
+  mut down_pos : @emath.Vec2
+  mut last_pos : @emath.Vec2
+  mut dragging : Bool
+  mut last_click_time : Double
+  mut last_click_pos : @emath.Vec2
+  mut last_pressure : Double
+  mut prev_pinch_dist : Double?
+  mut prev_pinch_center : @emath.Vec2?
+}
+pub fn GestureState::new(config? : GestureConfig) -> Self
+pub fn GestureState::pointer_down(Self, @emath.Vec2, pressure? : Double) -> Unit
+pub fn GestureState::pointer_move(Self, @emath.Vec2, pressure? : Double) -> GestureEvent
+pub fn GestureState::pointer_up(Self, @emath.Vec2, Double) -> GestureEvent
+pub fn GestureState::update_touches(Self, Array[TouchPoint]) -> GestureEvent
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Placement {
   Top
   Bottom
   Left
   Right
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Placement12 {
+  TopStart
+  Top
+  TopEnd
+  RightStart
+  Right
+  RightEnd
+  BottomStart
+  Bottom
+  BottomEnd
+  LeftStart
+  Left
+  LeftEnd
 }
 
 pub struct Rects {
@@ -80,6 +140,13 @@ pub fn Sense::equal(Self, Self) -> Bool
 pub fn Sense::is_inert(Self) -> Bool
 pub fn Sense::not_equal(Self, Self) -> Bool
 pub fn Sense::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TouchPoint {
+  id : Int32
+  pos : @emath.Vec2
+  pressure : Double
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct WidgetRect {

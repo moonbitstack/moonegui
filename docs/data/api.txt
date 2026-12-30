@@ -2,11 +2,11 @@ H	Reference · 03	参考 · 03
 D1	Every package,	每个包，
 D2	every name.	每个名字。
 P	Generated from each package's interface file and doc comments, in package groups. Public values, types, methods, traits and errors in one searchable index.	从每个包的接口文件与文档注释自动生成，按包分组。公开值、类型、方法、trait 与错误都汇总在同一份可搜索索引中。
-S	Packages	包	14	0
-S	API items	API 条目	563	1
-S	Version	版本	v0.7.0	0
+S	Packages	包	16	0
+S	API items	API 条目	778	1
+S	Version	版本	v0.7.1	0
 C	GENERATED
-C	14 PACKAGES
+C	16 PACKAGES
 C	FILTERABLE
 PKG	moonbitstack/moonegui/back
 DECL	pub fn number(Double) -> String	A number, printed as sixty-fourths. Snapshots are compared across four backends, and a floating point number does not print the same on all of them. Rounding to a fixed point first removes the question: what reaches a snapshot is always an integer.
@@ -158,12 +158,25 @@ DECL	pub impl Sub for Vec2
 PKG	moonbitstack/moonegui/hit
 DECL	pub let click : Sense	A widget that can be clicked.
 DECL	pub let click_and_drag : Sense	A widget that can be clicked and dragged, which is what a slider handle and a scrollbar both need.
+DECL	pub let default_gesture : GestureConfig	Default gesture thresholds tuned for desktop and touch screens.
 DECL	pub let drag : Sense	A widget that can be dragged.
 DECL	pub let hover : Sense	A widget that only wants to know when the pointer is over it.
 DECL	pub let inert : Sense	A widget the pointer passes straight through: a label, a rule, a background.
 DECL	pub fn interact(WidgetRect, @id.Id, @id.Id, @id.Id, @id.Id, @input.State) -> Response	Work out what happened to one widget. `over` is the widget the pointer is over, which comes from the frame before; `pressed_on` is the widget the button went down on, which is what decides whether a release counts as a click here or somewhere else.
+DECL	pub fn occluded_by(@emath.Vec2, Int32, Rects) -> Bool	True when `point` is occluded by a higher-layer enabled interactive widget.
 DECL	pub fn place_overlay(@emath.Rect, @emath.Vec2, @emath.Rect, placement? : Placement, offset? : Double) -> @emath.Rect	Place a floating popup (`popup_size`) next to `anchor` within `viewport`. Automatically flips to the opposite side when the preferred side would clip past the viewport boundary, and shifts along the cross axis so the overlay stays completely visible when `popup_size <= viewport.size()`.
+DECL	pub fn place_overlay12(@emath.Rect, @emath.Vec2, @emath.Rect, placement? : Placement12, offset? : Double) -> @emath.Rect	Place a floating popup using any of the 12 Floating UI placements with automatic flip on overflow and cross-axis shift inside `viewport`.
+DECL	pub fn snap_dpr(Double, Double) -> Double	Snap a logical coordinate to the nearest physical pixel on a HiDPI surface.
+DECL	pub(all) struct GestureConfig {\n  drag_threshold : Double\n  double_click_time : Double\n  double_click_dist : Double\n}	Thresholds for pointer click, double-click, and drag recognition.
+DECL	pub(all) enum GestureEvent {\n  None\n  Click(@emath.Vec2)\n  DoubleClick(@emath.Vec2)\n  DragStart(@emath.Vec2)\n  DragMove(@emath.Vec2, @emath.Vec2)\n  DragEnd(@emath.Vec2)\n  PinchZoom(scale~ : Double, pan~ : @emath.Vec2)\n}	Recognized gesture output emitted for one pointer step.
+DECL	pub struct GestureState {\n  config : GestureConfig\n  mut down : Bool\n  mut down_pos : @emath.Vec2\n  mut last_pos : @emath.Vec2\n  mut dragging : Bool\n  mut last_click_time : Double\n  mut last_click_pos : @emath.Vec2\n  mut last_pressure : Double\n  mut prev_pinch_dist : Double?\n  mut prev_pinch_center : @emath.Vec2?\n}	Stateful pointer and multi-touch gesture recognizer.
+DECL	pub fn GestureState::new(config? : GestureConfig) -> Self	Create an idle gesture recognizer.
+DECL	pub fn GestureState::pointer_down(Self, @emath.Vec2, pressure? : Double) -> Unit	Handle primary pointer press.
+DECL	pub fn GestureState::pointer_move(Self, @emath.Vec2, pressure? : Double) -> GestureEvent	Handle primary pointer move; returns drag event once threshold is exceeded.
+DECL	pub fn GestureState::pointer_up(Self, @emath.Vec2, Double) -> GestureEvent	Handle primary pointer release; returns click, double-click, or drag-end.
+DECL	pub fn GestureState::update_touches(Self, Array[TouchPoint]) -> GestureEvent	Update two-finger pinch/pan gesture from current touch contacts.
 DECL	pub(all) enum Placement {\n  Top\n  Bottom\n  Left\n  Right\n}	Preferred side for positioning a floating overlay relative to its anchor.
+DECL	pub(all) enum Placement12 {\n  TopStart\n  Top\n  TopEnd\n  RightStart\n  Right\n  RightEnd\n  BottomStart\n  Bottom\n  BottomEnd\n  LeftStart\n  Left\n  LeftEnd\n}	Twelve Floating UI anchor placements covering start/center/end on all four sides.
 DECL	pub struct Rects {\n  items : Array[WidgetRect]\n  by_id : Map[@id.Id, WidgetRect]\n}	Every widget of one frame, in the order they were built.
 DECL	pub fn Rects::add(Self, WidgetRect) -> Unit	Record a widget.
 DECL	pub fn Rects::at(Self, @emath.Vec2) -> WidgetRect?	The widget under a point. Later wins over earlier and a higher layer wins over a lower one, because a widget built later is drawn on top of one built earlier. Widgets that notice nothing are skipped: a label does not swallow a click meant for the panel underneath it.
@@ -184,6 +197,7 @@ DECL	pub fn Sense::equal(Self, Self) -> Bool
 DECL	pub fn Sense::is_inert(Self) -> Bool	True when the widget notices nothing at all.
 DECL	pub fn Sense::not_equal(Self, Self) -> Bool	
 DECL	pub fn Sense::to_repr(Self) -> @debug.Repr	
+DECL	pub(all) struct TouchPoint {\n  id : Int32\n  pos : @emath.Vec2\n  pressure : Double\n}	Active touch contact with optional stylus/touch pressure in `[0.0, 1.0]`.
 DECL	pub(all) struct WidgetRect {\n  id : @id.Id\n  rect : @emath.Rect\n  sense : Sense\n  enabled : Bool\n  layer : Int32\n}	Where a widget was, and what it was willing to notice there.
 DECL	pub fn WidgetRect::equal(Self, Self) -> Bool	
 DECL	pub fn WidgetRect::not_equal(Self, Self) -> Bool	
@@ -363,6 +377,16 @@ DECL	pub(all) enum State {\n  Num(Double)\n  Flag(Bool)\n  Point(@emath.Vec2)\n 
 DECL	pub fn State::equal(Self, Self) -> Bool	
 DECL	pub fn State::not_equal(Self, Self) -> Bool	
 DECL	pub fn State::to_repr(Self) -> @debug.Repr	
+DECL	pub struct UndoRing[T] {\n  items : Array[T]\n  limit : Int32\n  mut cursor : Int32\n}	Bounded undo/redo ring storing immutable state snapshots.
+DECL	pub fn[T] UndoRing::can_redo(Self[T]) -> Bool	True when at least one later snapshot is available.
+DECL	pub fn[T] UndoRing::can_undo(Self[T]) -> Bool	True when at least one earlier snapshot is available.
+DECL	pub fn[T] UndoRing::clear(Self[T]) -> Unit	Remove all snapshots.
+DECL	pub fn[T] UndoRing::current(Self[T]) -> T?	Current snapshot at cursor, if non-empty.
+DECL	pub fn[T] UndoRing::len(Self[T]) -> Int32	Number of snapshots retained.
+DECL	pub fn[T] UndoRing::new(limit? : Int32) -> Self[T]	Create an empty undo ring holding at most `limit` snapshots (minimum 1).
+DECL	pub fn[T] UndoRing::push(Self[T], T) -> Unit	Record a new snapshot, discarding any redo branch ahead of the cursor.
+DECL	pub fn[T] UndoRing::redo(Self[T]) -> T?	Step forward one snapshot if possible and return it.
+DECL	pub fn[T] UndoRing::undo(Self[T]) -> T?	Step backward one snapshot if possible and return it.
 PKG	moonbitstack/moonegui/paint
 DECL	pub let body : FontId	The default font.
 DECL	pub let clear : Color	Nothing at all: a shape filled with this is not drawn.
@@ -431,6 +455,36 @@ DECL	pub(all) struct TextRow {\n  text : String\n  at : @emath.Vec2\n}	One laid-
 DECL	pub fn TextRow::equal(Self, Self) -> Bool	
 DECL	pub fn TextRow::not_equal(Self, Self) -> Bool	
 DECL	pub fn TextRow::to_repr(Self) -> @debug.Repr	
+PKG	moonbitstack/moonegui/style
+DECL	pub fn contrast_ratio(@paint.Color, @paint.Color) -> Double	WCAG 2.1 contrast ratio between two opaque colors in `[1.0, 21.0]`.
+DECL	pub let ease_in_out : BezierSpec	Standard CSS ease-in-out curve.
+DECL	pub let ease_out : BezierSpec	Standard CSS ease-out curve.
+DECL	pub fn from_rgba(@moonrgba.Color) -> @paint.Color	Convert a `@moonrgba.Color` to `@paint.Color`.
+DECL	pub fn lerp_color(@paint.Color, @paint.Color, Double, reduced_motion? : Bool) -> @paint.Color	Interpolate between two colors in perceptual Oklch space using simple gamma lerp.
+DECL	pub fn meets_aa(@paint.Color, @paint.Color, large_text? : Bool) -> Bool	True when `fg` over `bg` meets WCAG AA contrast (`>= 4.5` normal, `>= 3.0` large).
+DECL	pub fn merge_layer(StyleLayer, StyleLayer) -> StyleLayer	Overlay `top` over `base` (right-biased, associative, idempotent).
+DECL	pub fn merge_three(StyleLayer, StyleLayer, StyleLayer) -> StyleLayer	Resolve three-layer configuration with strict precedence `Preset < Config < Flat`.
+DECL	pub fn oklch_to_color(Double, Double, Double, a? : Int32) -> @paint.Color	Convert perceptual Oklch `(l in 0..1, c >= 0, h in degrees)` to sRGB `@paint.Color`.
+DECL	pub fn relative_luminance(@paint.Color) -> Double	Relative luminance per WCAG 2.1 in `[0.0, 1.0]`.
+DECL	pub fn resolve_theme(ThemeMode, system_dark? : Bool, local_hour? : Int32) -> ThemeKind	Resolve a `ThemeMode` into a concrete `ThemeKind`. `Scheduled` uses dark mode when `local_hour >= 19 || local_hour < 7`.
+DECL	pub fn to_rgba(@paint.Color) -> @moonrgba.Color	Convert a `@paint.Color` to `@moonrgba.Color`.
+DECL	pub fn tokens_for(ThemeKind) -> ThemeTokens	Build default WCAG-checked tokens for a concrete `ThemeKind`.
+DECL	pub(all) struct BezierSpec {\n  x1 : Double\n  y1 : Double\n  x2 : Double\n  y2 : Double\n}	CSS cubic-bezier timing curve `(x1, y1, x2, y2)`.
+DECL	pub fn BezierSpec::evaluate(Self, Double, reduced_motion? : Bool) -> Double	Evaluate the bezier easing curve at normalized progress `t in [0, 1]`.
+DECL	pub struct MotionValue {\n  mut value : Double\n  mut velocity : Double\n  mut target : Double\n  spring : SpringSpec\n}	Stateful animated scalar advanced frame-by-frame by `dt`.
+DECL	pub fn MotionValue::new(Double, spring? : SpringSpec) -> Self	Create a settled motion value at `initial`.
+DECL	pub fn MotionValue::set_target(Self, Double) -> Unit	Set a new target position for this motion value.
+DECL	pub fn MotionValue::step(Self, Double, reduced_motion? : Bool) -> Double	Advance this motion value by `dt` seconds toward `target`.
+DECL	pub(all) struct SpringSpec {\n  stiffness : Double\n  damping : Double\n  mass : Double\n}	Closed-form damped harmonic oscillator spring specification.
+DECL	pub fn SpringSpec::bouncy(stiffness? : Double, ratio? : Double) -> Self	Underdamped spring with lively settle.
+DECL	pub fn SpringSpec::critical(stiffness? : Double, mass? : Double) -> Self	Critically damped spring (fastest convergence without overshoot).
+DECL	pub fn SpringSpec::gentle(stiffness? : Double) -> Self	Overdamped smooth spring with zero oscillation.
+DECL	pub fn SpringSpec::sample(Self, Double, Double, Double, v0? : Double, reduced_motion? : Bool) -> (Double, Double)	Evaluate closed-form spring `(position, velocity)` at elapsed time `t >= 0` from initial `(from, v0)` toward `target`.
+DECL	pub(all) struct StyleLayer {\n  font_size : Double?\n  spacing_x : Double?\n  spacing_y : Double?\n  corner : Double?\n  accent : @paint.Color?\n  reduced_motion : Bool?\n}	Sparse style configuration layer used for deterministic `Preset < Config < Flat` merging.
+DECL	pub fn StyleLayer::empty() -> Self	Empty overlay layer that preserves every value from lower layers.
+DECL	pub(all) enum ThemeKind {\n  Light\n  Dark\n  HighContrast\n}	Resolved concrete polarity after evaluating system preference and local hour.
+DECL	pub(all) enum ThemeMode {\n  System\n  Light\n  Dark\n  Scheduled\n  HighContrast\n}	Four-state theme selection policy with high-contrast accessibility mode.
+DECL	pub(all) struct ThemeTokens {\n  kind : ThemeKind\n  text : @paint.Color\n  weak_text : @paint.Color\n  background : @paint.Color\n  surface : @paint.Color\n  hovered : @paint.Color\n  active : @paint.Color\n  accent : @paint.Color\n  border : @paint.Color\n}	Semantic color token palette derived for a resolved `ThemeKind`.
 PKG	moonbitstack/moonegui/surf
 DECL	pub fn color_to_rgba(@paint.Color) -> @moonrgba.Color	Convert a `moonegui` `paint.Color` to `moonrgba.Color`.
 DECL	pub fn from_moonsurf_event(@spec.Event) -> @input.Event?	Translate a `moonsurf` `Event` into a `moonegui` `input.Event`.
@@ -452,6 +506,8 @@ DECL	pub fn TargetProfile::is_browser(Self) -> Bool
 DECL	pub fn TargetProfile::is_native_desktop(Self) -> Bool	
 DECL	pub fn TargetProfile::supports_3d_pass(Self) -> Bool	
 PKG	moonbitstack/moonegui/text
+DECL	pub fn bidi_selection_rect(Int32, Int32, Int32, @emath.Vec2, Double, Double, is_rtl? : Bool) -> @emath.Rect	Compute selection rectangle for a single-line span honoring LTR/RTL direction.
+DECL	pub let default_shaping : ShapingOptions	Default UI shaping options: no contextual ligatures and anywhere-wrap enabled.
 DECL	pub fn elide(&@back.Backend, String, @paint.FontId, Double, tail? : String) -> String	Shorten a string until it fits, marking the cut with a tail.
 DECL	pub fn index_at(&@back.Backend, String, @paint.FontId, Double) -> Int32	The code unit index a pointer at `x` is nearest to, `x` being measured from the start of the text. Nearest rather than last-that-fits: clicking the right half of a character puts the caret after it, which is what every text field does.
 DECL	pub fn insert(String, Int32, String) -> String	Put a string in at an index.
@@ -459,17 +515,23 @@ DECL	pub fn layout(&@back.Backend, String, @paint.FontId, wrap? : Double, align?
 DECL	pub fn line(&@back.Backend, String, @paint.FontId) -> @paint.Galley	Lay a string out as one row, however wide it turns out to be.
 DECL	pub fn next_index(String, Int32) -> Int32	The index one character on, never landing inside a surrogate pair.
 DECL	pub let no_wrap : Double	A width no line ever reaches: text laid out against it is never broken.
+DECL	pub fn optical_center_y(Double, Double, Double, Double) -> Double	Compute the vertical top offset that optically centers ink bounds inside a box.
 DECL	pub fn prev_index(String, Int32) -> Int32	The index one character back.
 DECL	pub fn remove(String, Int32, Int32) -> String	Take out everything between two indices.
+DECL	pub fn wrap_anywhere(String, Double, &Measurer, Int32) -> Array[String]	Break text into lines under `overflow_wrap: Anywhere` so no single long token overflows `max_width`.
 DECL	pub fn x_at(&@back.Backend, String, @paint.FontId, Int32) -> Double	How far into the text a caret at this index sits.
 DECL	pub struct FontMeasurer {\n  face : @moonfont.Face\n}	Portable text measurer backed by a parsed `moonfont.Face`.
 DECL	pub fn FontMeasurer::line_height(Self, Int32) -> Double	Compute the line height at `size_px` from `face.font_metrics()`.
 DECL	pub fn FontMeasurer::measure(Self, String, Int32) -> @emath.Vec2	Measure a string at `size_px` using `@moonfont.Face::measure`.
 DECL	pub fn FontMeasurer::new(@moonfont.Face) -> Self	
 DECL	pub impl Measurer for FontMeasurer	Open text measurement seam allowing callers to plug custom font engines.
+DECL	pub struct KeywordHighlighter {\n  keywords : Array[String]\n}	Built-in keyword highlighter implementing `Highlighter` for code blocks.
+DECL	pub fn KeywordHighlighter::new(Array[String]) -> Self	Create a keyword highlighter with the given keyword list.
+DECL	pub impl Highlighter for KeywordHighlighter	Open syntax-highlighting seam for code editors and fenced Markdown blocks.
 DECL	pub struct PlainHighlighter {\n  marker : Unit\n}	Default highlighter returning the entire input as a single `Plain` span.
 DECL	pub fn PlainHighlighter::new() -> Self	
 DECL	pub impl Highlighter for PlainHighlighter	Open syntax-highlighting seam for code editors and fenced Markdown blocks.
+DECL	pub(all) struct ShapingOptions {\n  contextual_ligatures : Bool\n  overflow_wrap_anywhere : Bool\n}	Text shaping flags defaulting to disabled contextual ligatures.
 DECL	pub(all) struct Span {\n  start : Int32\n  end : Int32\n  kind : SpanKind\n}	A highlighted UTF-16 code unit range `[start, end)`.
 DECL	pub(all) enum SpanKind {\n  Plain\n  Keyword\n  Ident\n  StringLit\n  NumberLit\n  Comment\n  Punct\n}	Semantic token category emitted by a pluggable `Highlighter`.
 DECL	pub(open) trait Highlighter {\n  fn highlight(Self, String) -> Array[Span]\n}	Open syntax-highlighting seam for code editors and fenced Markdown blocks.
@@ -477,6 +539,7 @@ DECL	pub(open) trait Measurer {\n  fn measure_text(Self, String, Int32) -> @emat
 PKG	moonbitstack/moonegui/view
 DECL	pub fn accent_button(String, Tag) -> View	The button a screen is about.
 DECL	pub fn badge(String, tone? : @ctx.Tone) -> View	A short word in a pill.
+DECL	pub fn build_a11y_tree(View) -> A11yNode	Build a lightweight semantic accessibility tree from a `View`.
 DECL	pub fn button(String, Tag) -> View	A button.
 DECL	pub fn caption(String) -> View	A line smaller than the body text.
 DECL	pub fn checkbox(String, Tag, Bool) -> View	A tick box.
@@ -487,6 +550,7 @@ DECL	pub fn drag_value(Tag, Double, low? : Double, high? : Double, speed? : Doub
 DECL	pub fn edit(String, Tag, hint? : String, width? : Double) -> View	A single line of editable text.
 DECL	pub fn empty() -> View	Nothing at all, for a branch of a tree that has nothing to show.
 DECL	pub fn from_html(String, base_tag? : Int32) -> View	Compile an HTML+CSS-subset fragment into a declarative `moonegui` `View` tree using `moonxml/html`.
+DECL	pub fn from_markdown(String, base_tag? : Int32) -> View	Compile a CommonMark/GFM subset Markdown document (headings, paragraphs, task lists, blockquotes, horizontal rules, GFM tables, and fenced code blocks) into a declarative `moonegui` `View` tree.
 DECL	pub fn grid(Int32, Array[View]) -> View	Children in equal columns across the region.
 DECL	pub fn grid_with(Int32, @layout.Flow, Array[View]) -> View	Children in equal columns, placed by this flow.
 DECL	pub fn group(String, Bool, Tag, View) -> View	A section that folds away.
@@ -499,6 +563,7 @@ DECL	pub fn paragraph(String) -> View	Text that breaks to fit the room it is giv
 DECL	pub fn progress(Double, width? : Double, label? : String) -> View	How far along something is.
 DECL	pub fn quiet_button(String, Tag) -> View	A button with no ground until the pointer is on it.
 DECL	pub fn radio(String, Tag, Bool) -> View	One of a set of choices.
+DECL	pub fn route_event(Array[Tag], (Tag, EventPhase) -> Bool) -> Array[RouteStep]	Route an event through `path` (root..target) running Capture, Target, then Bubble. Stops immediately once `should_stop(node, phase)` returns true.
 DECL	pub fn row(Array[View]) -> View	Children side by side.
 DECL	pub fn row_with(@layout.Flow, Array[View]) -> View	Children side by side, placed by this flow.
 DECL	pub fn scroll(Tag, Double, View) -> View	A window onto something taller.
@@ -514,8 +579,10 @@ DECL	pub fn text(String) -> View	A line of body text.
 DECL	pub fn text_area(String, Tag, rows? : Int32, width? : Double) -> View	Several lines of editable text.
 DECL	pub let unlimited : @emath.Vec2	Room with no edge to it, for measuring something that is not being placed.
 DECL	pub fn weak_text(String) -> View	A line of text a reader may skip.
+DECL	pub(all) struct A11yNode {\n  role : String\n  label : String\n  tag : Tag?\n  children : Array[A11yNode]\n}	Accessibility tree node derived from a `View`.
 DECL	pub(all) enum ButtonKind {\n  Normal\n  Accent\n  Quiet\n}	How a button is drawn.
 DECL	pub(all) enum Event {\n  Clicked(Tag)\n  Toggled(tag~ : Tag, value~ : Bool)\n  Edited(tag~ : Tag, text~ : String)\n  Moved(tag~ : Tag, value~ : Double)\n  Chosen(tag~ : Tag, at~ : Int32)\n  Opened(tag~ : Tag, open~ : Bool)\n}	Something the user did to the tree. An event carries the new value, not just the fact that something happened: a program that gets `Toggled(tag, true)` does not have to remember what the tick box said before, and a program that is handed the old value back has to keep two copies of its own state in step.
+DECL	pub(all) enum EventPhase {\n  Capture\n  Target\n  Bubble\n}	DOM/UI event propagation phase.
 DECL	pub struct Interp {\n  memo : Map[@id.Id, Memo]\n  used : Map[@id.Id, Bool]\n  events : Array[Event]\n  seed : @id.Id\n  mut rebuilt : Int32\n  mut reused : Int32\n}	Draws a tree, and remembers enough of the last frame not to draw the parts of it that did not change. The tree is compared whole: a node whose data is the same as last time, in the same rectangle, with nothing this frame able to touch it, is not built again — what it drew is put back where it was. Everything above it still runs, because its own data holds the whole subtree, which is why an edit deep in a tree costs the path down to it and not the tree.
 DECL	pub fn Interp::drain(Self, (Event) -> Unit) -> Unit	Hand every event of this frame to a function.
 DECL	pub fn Interp::events(Self) -> Array[Event]	What happened this frame, in the order it happened.
@@ -526,6 +593,12 @@ DECL	pub fn Interp::reused(Self) -> Int32	How many nodes were replayed from the 
 DECL	pub fn Interp::show(Self, @ctx.Ui, Array[View]) -> Unit	Draw a tree into a region, starting at its top left.
 DECL	pub fn Interp::show_at(Self, @ctx.Ui, @emath.Rect, Array[View]) -> Unit	Draw a tree into this rectangle.
 DECL	pub fn Interp::with_seed(String) -> Self	An interpreter whose ids are seeded from this name, so that two interfaces in one program do not share theirs.
+DECL	pub(all) struct KeyBinding {\n  scope : String\n  chord : String\n  command : String\n}	Scoped keyboard shortcut binding.
+DECL	pub struct KeyMap {\n  bindings : Array[KeyBinding]\n}	Scoped shortcut registry where local scope overrides `"global"`.
+DECL	pub fn KeyMap::bind(Self, String, String, String) -> Unit	Register a shortcut binding in a named scope.
+DECL	pub fn KeyMap::new() -> Self	Create an empty `KeyMap`.
+DECL	pub fn KeyMap::resolve(Self, String, String) -> String?	Resolve `chord` in `scope`, falling back to `"global"`.
+DECL	pub(all) struct RouteStep {\n  node : Tag\n  phase : EventPhase\n}	Trace record emitted during `Capture -> Target -> Bubble` routing.
 DECL	pub(all) struct Tag(Int32)	What a control is called in the program that owns it. A tree carries tags rather than functions so that it stays data: two frames can be compared, an unchanged subtree can be skipped, and a tree can be written down and read back. What a tag means is the program's business.
 DECL	pub fn Tag::new(Int32) -> Self	A tag with this number.
 DECL	pub fn Tag::value(Self) -> Int32	The number inside.
@@ -542,24 +615,32 @@ DECL	pub fn button_size(@ctx.Ui, String) -> @emath.Vec2	How big a button with th
 DECL	pub fn caption(@ctx.Ui, String) -> @hit.Response	Draw a small string in the colour a reader is expected to skim.
 DECL	pub fn checkbox(@ctx.Ui, String, Bool) -> (Bool, @hit.Response)	A box that is either ticked or not, with a label beside it. The value goes in and the new value comes out, so a caller holds its own state and this holds none: `checked = checkbox(ui, "Wrap", checked).0`.
 DECL	pub fn choice_size(@ctx.Ui, String) -> @emath.Vec2	How big a tick box or a radio button with this label is.
+DECL	pub fn clamp_scroll_xy(@emath.Vec2, @emath.Vec2, @emath.Vec2) -> @emath.Vec2	Clamp a 2D scroll offset inside `[0, max(0, content - viewport)]` on both axes.
+DECL	pub fn color_to_hex(@paint.Color) -> String	Format a `@paint.Color` as `#rrggbb` lowercase hex string.
+DECL	pub fn color_to_oklch(@paint.Color) -> Oklch	Convert sRGB `@paint.Color` to perceptual `Oklch`.
 DECL	pub fn coloured_rule(@ctx.Ui, @paint.Color) -> @hit.Response	Draw a rule of a given colour, for a separator that has to say something.
 DECL	pub fn combo(@ctx.Ui, Array[String], Int32, Bool, width? : Double, salt? : String) -> (Int32, Bool, @hit.Response)	A field showing the chosen item, and the rest of the list below it when it is open. Open is the caller's state, not the widget's: a tree that is laid out before it is drawn has to know how tall this is before anything is drawn, and a popup that floats over its neighbours would need a second pass over the frame. What opens is therefore a disclosure — the list takes room of its own — which also means it can be scrolled to and read without a pointer.
 DECL	pub fn combo_size(@ctx.Ui, Array[String], Bool, width? : Double) -> @emath.Vec2	How big a drop-down is, its open list included.
 DECL	pub fn control_height(@ctx.Ui) -> Double	How tall a control is, whatever is written on it.
 DECL	pub fn control_size(@ctx.Ui, @emath.Vec2) -> @emath.Vec2	The size a control with this much content asks for: the content plus its padding, and never shorter than a pointer can comfortably hit. A widget asks for its size before it is placed, so the same answer has to be available to whatever is doing the placing — a tree that is laid out before it is drawn, most of all.
+DECL	pub fn days_in_month(Int32, Int32) -> Int32	Number of days in `(year, month)`.
 DECL	pub fn drag_value(@ctx.Ui, Double, low? : Double, high? : Double, speed? : Double, width? : Double, digits? : Int32, salt? : String) -> (Double, @hit.Response)	A number written in a box, changed by dragging the box sideways or with the arrow keys. The keyboard steps by one and the drag by `speed` per pixel, so a field can be given a range where one pixel is a tenth of a unit and the keyboard still lands on integers.
 DECL	pub fn drag_value_size(@ctx.Ui, Double) -> @emath.Vec2	How wide a number you can drag is.
 DECL	pub fn edit(@ctx.Ui, String, hint? : String, width? : Double, salt? : String) -> (String, @hit.Response)	A single line of editable text. The string goes in and the edited string comes out; what stays behind between frames is only the caret, which is kept under the widget's id. The text itself belongs to the caller, so two fields showing the same string stay in step without anything having to be told about it.
 DECL	pub fn edit_size(@ctx.Ui, Double) -> @emath.Vec2	How big a single-line field is.
+DECL	pub fn filter_combo_items(Array[String], String) -> Array[(Int32, String)]	Filter combo items by ASCII/case-insensitive substring query.
+DECL	pub fn fuzzy_match(String, String) -> (Int32, Array[Int32])?	Subsequence fuzzy match scoring that never splits UTF-16 surrogate pairs. Returns `None` when `query` is not a subsequence of `candidate`.
 DECL	pub fn group(@ctx.Ui, String, Bool, (@ctx.Ui) -> Unit, salt? : String) -> (Bool, @hit.Response)	A header and, when it is open, what is under it.
 DECL	pub fn group_header(@ctx.Ui, String, Bool, salt? : String) -> (Bool, @hit.Response)	The header of a section that folds away, with a chevron that says which way it is.
 DECL	pub fn group_header_size(@ctx.Ui, String) -> @emath.Vec2	How big the header of a folding section is.
 DECL	pub fn heading(@ctx.Ui, String) -> @hit.Response	Draw a string larger than the body text.
 DECL	pub fn hyperlink(@ctx.Ui, String, salt? : String) -> @hit.Response	A string that leads somewhere. It is a button that looks like a word: the same click, the same keyboard access, none of the box. Where it leads is the caller's business — this reports the click and nothing else.
 DECL	pub fn hyperlink_size(@ctx.Ui, String) -> @emath.Vec2	How big a link is.
+DECL	pub fn is_leap_year(Int32) -> Bool	True for Gregorian leap years.
 DECL	pub fn label(@ctx.Ui, String, color? : @paint.Color, wrap? : Bool, sense? : @hit.Sense) -> @hit.Response	Draw a string. A label is inert: the pointer passes through it to whatever is underneath, which is what lets a label be drawn over a panel without stealing its clicks. Ask for another sense when the label is meant to be interacted with.
 DECL	pub fn list(@ctx.Ui, Array[String], Int32, height? : Double, salt? : String) -> (Int32, @hit.Response)	A column of words, one of which is chosen. It is a list, not a menu: the choose happens in place and the caller keeps the index, so a list can be as long as the caller's data and no longer.
 DECL	pub fn list_size(@ctx.Ui, Array[String], height? : Double) -> @emath.Vec2	How big a list of these items is.
+DECL	pub fn oklch_to_color(Oklch) -> @paint.Color	Convert perceptual `Oklch` to sRGB `@paint.Color`.
 DECL	pub fn progress(@ctx.Ui, Double, width? : Double, label? : String) -> @hit.Response	How far along something is, from zero to one. The fraction is the caller's; nothing here remembers anything, so a bar reporting the progress of work happening elsewhere costs one number.
 DECL	pub fn progress_size(@ctx.Ui, Double, label? : String) -> @emath.Vec2	How big a progress bar is.
 DECL	pub fn quiet_button(@ctx.Ui, String) -> @hit.Response	A button with no ground until the pointer is on it, for the actions that should not compete with the rest of the screen.
@@ -567,6 +648,7 @@ DECL	pub fn radio(@ctx.Ui, String, Bool) -> (Bool, @hit.Response)	One of a set o
 DECL	pub fn row_height(@ctx.Ui) -> Double	How tall a row of a list or a table is.
 DECL	pub fn scroll_area(@ctx.Ui, Double, Double, Double, (@ctx.Ui) -> Unit, salt? : String) -> (Double, @hit.Response)	A region that shows part of something taller, with a bar that says how much of it is showing. The offset is the caller's state and the content's height is the caller's answer, so this asks for both and gives back what the pointer and the wheel did to them. What is drawn inside is clipped to the window, not to the whole content, which is the one thing a scrolling region cannot express in terms of where its children go.
 DECL	pub fn scroll_bar_width() -> Double	How wide the bar of a scrolling area is.
+DECL	pub fn scroll_thumb(Double, Double, Double, Double, min_thumb? : Double) -> (Double, Double)	Compute custom scrollbar thumb rectangle `(pos, len)` along a track of `track_len`.
 DECL	pub fn separator(@ctx.Ui) -> @hit.Response	Draw a rule across the region.
 DECL	pub fn separator_height(@ctx.Ui) -> Double	How tall a separator is, the gap below it included.
 DECL	pub fn slider(@ctx.Ui, Double, low? : Double, high? : Double, width? : Double, salt? : String) -> (Double, @hit.Response)	A handle on a track, dragged to choose a number between two others. Dragging is what a slider is for, and a drag is the one interaction that cannot be answered from a single frame: the pointer is matched to the handle on the frame the button went down, and every frame after that belongs to the same handle whether the pointer is still over it or not.
@@ -584,4 +666,139 @@ DECL	pub fn text_area(@ctx.Ui, String, rows? : Int32, width? : Double, salt? : S
 DECL	pub fn text_area_size(@ctx.Ui, Int32, Double) -> @emath.Vec2	How big a multi-line field is.
 DECL	pub fn text_size(@ctx.Ui, String) -> @emath.Vec2	How much room a string takes in the body font.
 DECL	pub fn text_size_in(@ctx.Ui, String, @paint.FontId) -> @emath.Vec2	How much room a string takes in a font of the caller's choosing.
+DECL	pub fn trap_tab_next(Int32, Int32, shift? : Bool) -> Int32	Advance focus index inside a trapped modal cyclically.
 DECL	pub fn weak(@ctx.Ui, String) -> @hit.Response	Draw a string in the weaker of the two text colours, for the things a reader should be able to ignore.
+DECL	pub struct ArrayGridSource {\n  headers : Array[String]\n  rows : Array[Array[String]]\n}	Simple in-memory `GridSource` backed by row arrays.
+DECL	pub fn ArrayGridSource::new(Array[String], Array[Array[String]]) -> Self	Construct an `ArrayGridSource`.
+DECL	pub impl GridSource for ArrayGridSource	Open data source contract for virtualized `DataGrid` supporting millions of rows.
+DECL	pub(all) struct CalendarDate {\n  year : Int32\n  month : Int32\n  day : Int32\n}	Calendar date value `(year, month 1..12, day 1..31)`.
+DECL	pub struct CodeEditor {\n  mut text : String\n  line_starts : Array[Int32]\n  cursors : Array[Int32]\n  undo_stack : Array[String]\n  redo_stack : Array[String]\n  folds : Array[FoldRange]\n  mut preedit : ImePreedit?\n  mut char_width : Double\n  mut line_height : Double\n}	Multi-cursor syntax-highlighted code editor state with undo history and IME preedit.
+DECL	pub fn CodeEditor::add_cursor(Self, Int32) -> Unit	Add an additional cursor offset (clamped and deduplicated).
+DECL	pub fn CodeEditor::highlight(Self, &@text.Highlighter) -> Array[@text.Span]	Highlight buffer text using any pluggable `&@text.Highlighter`.
+DECL	pub fn CodeEditor::ime_cursor_rect(Self, @emath.Vec2) -> @emath.Rect	Compute the IME candidate window anchor rectangle below the primary cursor.
+DECL	pub fn CodeEditor::insert_all(Self, String) -> Unit	Insert `s` simultaneously at every cursor (descending order so offsets stay valid).
+DECL	pub fn CodeEditor::line_count(Self) -> Int32	Number of lines in the buffer.
+DECL	pub fn CodeEditor::match_bracket(Self, Int32) -> Int32?	Compute the matching closing/opening bracket offset for `offset`, if any.
+DECL	pub fn CodeEditor::new(String, char_width? : Double, line_height? : Double) -> Self	Create a `CodeEditor` initialized with `initial`.
+DECL	pub fn CodeEditor::offset_to_pos(Self, Int32) -> CursorPos	Convert a linear offset to `(line, col)`.
+DECL	pub fn CodeEditor::redo(Self) -> Bool	Redo last undone edit if available.
+DECL	pub fn CodeEditor::reindex(Self) -> Unit	Rebuild line-start byte/char offset index.
+DECL	pub fn CodeEditor::set_metrics(Self, Double, Double) -> Unit	Update monospace cell metrics used for cursor/IME anchor geometry.
+DECL	pub fn CodeEditor::set_preedit(Self, ImePreedit?) -> Unit	Set or clear active CJK IME preedit composition.
+DECL	pub fn CodeEditor::undo(Self) -> Bool	Undo last edit if available.
+DECL	pub struct ColorPicker {\n  mut oklch : Oklch\n}	Stateful Oklch color picker preserving hue angle across lightness changes.
+DECL	pub fn ColorPicker::color(Self) -> @paint.Color	Current sRGB color output.
+DECL	pub fn ColorPicker::contrast_against(Self, @paint.Color) -> Double	Current WCAG 2.1 contrast ratio against `bg`.
+DECL	pub fn ColorPicker::new(Oklch) -> Self	Create a `ColorPicker` from an initial Oklch value.
+DECL	pub fn ColorPicker::set_lightness(Self, Double) -> Unit	Adjust perceptual lightness `L` without drifting hue angle `h`.
+DECL	pub struct CommandPalette {\n  items : Array[PaletteItem]\n  mut query : String\n  mut selected : Int32\n  mut open : Bool\n}	Fuzzy-searchable command palette with MRU boosting and keyboard selection.
+DECL	pub fn CommandPalette::filter(Self, String) -> Array[PaletteMatch]	Return matching items sorted by descending fuzzy + MRU score.
+DECL	pub fn CommandPalette::new(Array[PaletteItem], open? : Bool) -> Self	Create a `CommandPalette` over `items`.
+DECL	pub fn CommandPalette::select_next(Self, Int32) -> Int32	Move selection down in a filtered list of length `count`.
+DECL	pub fn CommandPalette::select_prev(Self, Int32) -> Int32	Move selection up in a filtered list of length `count`.
+DECL	pub fn CommandPalette::set_open(Self, Bool) -> Unit	Set palette visibility.
+DECL	pub(all) struct CursorPos {\n  line : Int32\n  col : Int32\n}	Line/column cursor position in a `CodeEditor` buffer.
+DECL	pub struct DatePicker {\n  mut view_year : Int32\n  mut view_month : Int32\n  mut selected : CalendarDate\n  mut utc_seconds : Int64\n  mut tz : TzOption\n}	Date and timezone picker keeping the underlying UTC epoch seconds immutable.
+DECL	pub fn DatePicker::local_seconds(Self) -> Int64	Local epoch seconds computed by applying current timezone offset to UTC.
+DECL	pub fn DatePicker::month_days(Self) -> Array[Int32]	Generate day numbers `1..=days_in_month` for the currently viewed month.
+DECL	pub fn DatePicker::new(CalendarDate, Int64, tz? : TzOption) -> Self	Create a `DatePicker` initialized to a date, UTC epoch seconds, and timezone.
+DECL	pub fn DatePicker::select(Self, CalendarDate, Int64) -> Unit	Select a calendar date and its corresponding UTC epoch seconds.
+DECL	pub fn DatePicker::set_timezone(Self, TzOption) -> Unit	Switch display timezone without mutating the underlying `utc_seconds`.
+DECL	pub fn DatePicker::shift_month(Self, Int32) -> Unit	Advance displayed calendar month by `delta` months.
+DECL	pub(all) struct FoldRange {\n  start_line : Int32\n  end_line : Int32\n}	Foldable line range `[start_line, end_line]`.
+DECL	pub struct GridState {\n  row_height : Double\n  col_widths : Array[Double]\n  col_order : Array[Int32]\n  mut frozen_left : Int32\n  mut frozen_right : Int32\n  sorts : Array[SortSpec]\n  mut scroll_y : Double\n  mut selected_row : Int32?\n  mut selected_col : Int32?\n  mut range_end : (Int32, Int32)?\n  mut editing : (Int32, Int32, String)?\n}	State for a virtualized columnar `DataGrid`.
+DECL	pub fn GridState::begin_edit(Self, Int32, Int32, String) -> Unit	Begin inline editing on cell `(row, col)`.
+DECL	pub fn GridState::commit_edit(Self) -> (Int32, Int32, String)?	Commit and clear any active inline cell edit.
+DECL	pub fn GridState::new(Int32, row_height? : Double, col_width? : Double) -> Self	Create a `GridState` with uniform initial column widths.
+DECL	pub fn GridState::reorder_col(Self, Int32, Int32) -> Unit	Reorder a column from display index `from` to `to`.
+DECL	pub fn GridState::resize_col(Self, Int32, Double, min_w? : Double) -> Unit	Resize column `col` with a minimum width clamp.
+DECL	pub fn GridState::select_cell(Self, Int32, Int32, range_end? : (Int32, Int32)) -> Unit	Select a cell and optional rectangular range end.
+DECL	pub fn GridState::set_frozen(Self, Int32, Int32) -> Unit	Configure left and right frozen column counts.
+DECL	pub fn GridState::set_scroll_y(Self, Double) -> Unit	Set vertical scroll offset (clamped non-negative).
+DECL	pub fn GridState::toggle_sort(Self, Int32, multi? : Bool) -> Unit	Toggle multi-column sort on `col` (`Asc -> Desc -> removed`).
+DECL	pub fn GridState::visible_rows(Self, Int32, Double, overscan? : Int32) -> VisibleWindow	Compute the visible row slice `[start_row, end_row)` for `viewport_h` in O(1).
+DECL	pub(all) struct Hsv {\n  h : Double\n  s : Double\n  v : Double\n  a : Double\n}	HSV color coordinates (`h in 0..360`, `s in 0..1`, `v in 0..1`).
+DECL	pub(all) struct ImePreedit {\n  text : String\n  cursor_offset : Int32\n}	Active CJK IME preedit composition state.
+DECL	pub struct MenuState {\n  items : Array[String]\n  mut active : Int32\n  mut open : Bool\n}	Keyboard navigation helper for `ContextMenu` / `MenuBar` item lists.
+DECL	pub fn MenuState::jump_char(Self, Char) -> Int32?	Select first item whose label starts with `ch` (ASCII case-insensitive).
+DECL	pub fn MenuState::new(Array[String], open? : Bool) -> Self	Create a menu state with the given item labels.
+DECL	pub fn MenuState::next(Self) -> Int32	Move active highlight down (wrapping).
+DECL	pub fn MenuState::prev(Self) -> Int32	Move active highlight up (wrapping).
+DECL	pub fn MenuState::set_open(Self, Bool) -> Unit	Set menu open visibility.
+DECL	pub(all) struct Oklch {\n  l : Double\n  c : Double\n  h : Double\n  a : Double\n}	Perceptual Oklch color coordinates (`l in 0..1`, `c >= 0`, `h in 0..360`).
+DECL	pub(all) struct OverlayEntry {\n  key : String\n  kind : OverlayKind\n  rect : @emath.Rect\n  mut open : Bool\n  trap_focus : Bool\n}	State for a top-layer floating overlay with focus-trap and dismissal rules.
+DECL	pub(all) enum OverlayKind {\n  Modal\n  Popover\n  Tooltip\n  ContextMenu\n  MenuBar\n}	Kind of top-layer floating overlay.
+DECL	pub struct OverlayStack {\n  entries : Array[OverlayEntry]\n}	Top-layer overlay stack preserving painter z-order and focus trapping.
+DECL	pub fn OverlayStack::dismiss_outside(Self, @emath.Vec2) -> Int32	Dismiss topmost overlays when clicking outside their bounds.
+DECL	pub fn OverlayStack::dismiss_top(Self) -> Bool	Dismiss the topmost overlay on `Escape`. Returns true if one was closed.
+DECL	pub fn OverlayStack::has_focus_trap(Self) -> Bool	True when any open overlay traps keyboard `Tab` focus.
+DECL	pub fn OverlayStack::new() -> Self	Create an empty overlay stack.
+DECL	pub fn OverlayStack::push_anchored(Self, String, OverlayKind, @emath.Rect, @emath.Vec2, @emath.Rect, placement? : @hit.Placement12, offset? : Double) -> @emath.Rect	Push a floating overlay anchored to `anchor` within `viewport` using 12-placement Floating UI flip/shift positioning.
+DECL	pub(all) struct PaletteItem {\n  id : String\n  label : String\n  shortcut : String?\n  mru_rank : Int32\n}	Registered command item in a `CommandPalette`.
+DECL	pub(all) struct PaletteMatch {\n  item : PaletteItem\n  score : Int32\n  indices : Array[Int32]\n}	Ranked fuzzy match result with UTF-16-safe character match indices.
+DECL	pub(all) enum SortDir {\n  Asc\n  Desc\n}	Column sort direction.
+DECL	pub(all) struct SortSpec {\n  col : Int32\n  dir : SortDir\n}	One column sort specification in a multi-column sort stack.
+DECL	pub struct SplitState {\n  mut ratio : Double\n  default_ratio : Double\n  vertical : Bool\n}	Draggable split divider state clamped to `[0.1, 0.9]` with double-click reset.
+DECL	pub fn SplitState::drag(Self, Double, Double) -> Double	Drag the divider by `delta` pixels inside a total span of `total_size`.
+DECL	pub fn SplitState::new(default_ratio? : Double, vertical? : Bool) -> Self	Create a `SplitState` with default ratio `0.5`.
+DECL	pub fn SplitState::rects(Self, @emath.Rect, bar? : Double) -> (@emath.Rect, @emath.Rect, @emath.Rect)	Partition `area` into `(first, divider, second)` rectangles.
+DECL	pub fn SplitState::reset(Self) -> Double	Reset split ratio back to `default_ratio` (e.g. on divider double-click).
+DECL	pub(all) enum ToastCorner {\n  TopLeft\n  TopRight\n  BottomLeft\n  BottomRight\n}	Screen corner where toast notifications stack.
+DECL	pub(all) struct ToastItem {\n  id : Int32\n  message : String\n  tone : ToastTone\n  mut remaining : Double\n  mut hovered : Bool\n}	Active toast entry with countdown timer and hover-pause state.
+DECL	pub struct ToastQueue {\n  corner : ToastCorner\n  items : Array[ToastItem]\n  mut next_id : Int32\n  max_visible : Int32\n}	Non-blocking stacked notification queue supporting polite a11y announcements.
+DECL	pub fn ToastQueue::announcements(Self) -> Array[String]	Polite accessibility live-region announcements for currently visible toasts.
+DECL	pub fn ToastQueue::new(corner? : ToastCorner, max_visible? : Int32) -> Self	Create an empty toast queue anchored at `corner`.
+DECL	pub fn ToastQueue::push(Self, String, tone? : ToastTone, duration? : Double) -> Int32	Enqueue a toast notification and return its id.
+DECL	pub fn ToastQueue::set_hovered(Self, Int32, Bool) -> Unit	Pause or resume countdown timer for a hovered toast.
+DECL	pub fn ToastQueue::tick(Self, Double) -> Unit	Advance countdown timers by `dt` seconds and remove expired non-hovered toasts.
+DECL	pub(all) enum ToastTone {\n  Info\n  Success\n  Warn\n  Error\n}	Semantic tone of a toast notification.
+DECL	pub struct TreeNode {\n  id : String\n  label : String\n  children : Array[TreeNode]\n}	Hierarchical node used by virtualized `TreeView`.
+DECL	pub fn TreeNode::new(String, String, children? : Array[Self]) -> Self	Create a tree node.
+DECL	pub(all) struct TreeRow {\n  id : String\n  label : String\n  depth : Int32\n  has_children : Bool\n  expanded : Bool\n}	Flattened visible row entry for virtualized rendering.
+DECL	pub struct TreeView {\n  roots : Array[TreeNode]\n  expanded : Map[String, Bool]\n  mut selected : String?\n}	Virtualized tree view maintaining expanded node ids lazily.
+DECL	pub fn TreeView::new(Array[TreeNode]) -> Self	Create a `TreeView` with root nodes initially collapsed.
+DECL	pub fn TreeView::select(Self, String?) -> Unit	Select a node by id.
+DECL	pub fn TreeView::toggle(Self, String) -> Bool	Toggle expanded state for node `id`.
+DECL	pub fn TreeView::visible_rows(Self) -> Array[TreeRow]	Flatten only expanded branches into rows for virtual scrolling.
+DECL	pub(all) struct TzOption {\n  name : String\n  offset_minutes : Int32\n}	Fixed-offset timezone descriptor (`minutes` east of UTC).
+DECL	pub(all) struct VisibleWindow {\n  start_row : Int32\n  end_row : Int32\n}	Virtual window `[start_row, end_row)` computed in O(1).
+DECL	pub(open) trait GridSource {\n  fn row_count(Self) -> Int32\n  fn col_count(Self) -> Int32\n  fn col_title(Self, Int32) -> String\n  fn cell(Self, Int32, Int32) -> String\n}	Open data source contract for virtualized `DataGrid` supporting millions of rows.
+PKG	moonbitstack/moonegui/workspace
+DECL	pub fn bezier_wire(@emath.Vec2, @emath.Vec2) -> (@emath.Vec2, @emath.Vec2, @emath.Vec2, @emath.Vec2)	Compute cubic bezier control points `(p0, c1, c2, p3)` between two pins.
+DECL	pub fn clamp_ratio(Double) -> Double	Clamp a split ratio safely into `[0.1, 0.9]`.
+DECL	pub fn node_from_json(@json.Json) -> DockNode?	Decode a `DockNode` from JSON produced by `node_to_json`.
+DECL	pub fn node_to_json(DockNode) -> @json.Json	Encode a `DockNode` as deterministic JSON.
+DECL	pub fn split_node(DockNode, String, String, String, DropZone, ratio? : Double) -> DockNode	Split a target leaf tab group along `zone` inserting `new_tab`.
+DECL	pub struct DockArea {\n  mut root : DockNode\n  floating : Array[FloatingPane]\n}	Multi-pane docking workspace supporting split/merge, tear-off, and JSON round-trip.
+DECL	pub fn DockArea::from_json_str(String) -> Self?	Parse a dock layout JSON string back into a `DockArea`.
+DECL	pub fn DockArea::layout_rects(Self, @emath.Rect) -> Array[(String, @emath.Rect)]	Compute leaf pane rectangles conserving the total `area`.
+DECL	pub fn DockArea::new(Array[String], active? : Int32) -> Self	Create a `DockArea` with a single root tab group.
+DECL	pub fn DockArea::set_root(Self, DockNode) -> Unit	Replace the root dock layout tree.
+DECL	pub fn DockArea::tear_off(Self, String, @emath.Rect) -> Unit	Tear off a tab into a floating window.
+DECL	pub fn DockArea::to_json_str(Self) -> String	Serialize the root dock layout tree to a JSON string.
+DECL	pub(all) enum DockNode {\n  Tabs(id~ : String, tabs~ : Array[String], active~ : Int32)\n  Split(axis~ : SplitAxis, ratio~ : Double, first~ : DockNode, second~ : DockNode)\n}	Recursive docking layout tree of tab groups and binary splits.
+DECL	pub(all) enum DropZone {\n  Center\n  Left\n  Right\n  Top\n  Bottom\n}	Target zone when dragging a tab onto a pane.
+DECL	pub(all) struct FloatingPane {\n  tab : String\n  rect : @emath.Rect\n}	Detached floating tool window torn off from the dock tree.
+DECL	pub(all) struct GraphNode {\n  id : String\n  title : String\n  mut rect : @emath.Rect\n  pins : Array[Pin]\n  mut selected : Bool\n}	Node card inside a `NodeEditor`.
+DECL	pub struct NodeCamera {\n  mut offset : @emath.Vec2\n  mut zoom : Double\n}	Infinite pan/zoom camera clamped to `[0.1, 8.0]`.
+DECL	pub fn NodeCamera::new() -> Self	Create a default identity `NodeCamera`.
+DECL	pub fn NodeCamera::screen_to_world(Self, @emath.Vec2) -> @emath.Vec2	Convert a screen coordinate into world space.
+DECL	pub fn NodeCamera::world_to_screen(Self, @emath.Vec2) -> @emath.Vec2	Convert a world coordinate into screen space.
+DECL	pub fn NodeCamera::zoom_at(Self, @emath.Vec2, Double) -> Unit	Zoom around `screen_anchor` keeping its world coordinate stationary.
+DECL	pub struct NodeEditor {\n  camera : NodeCamera\n  nodes : Array[GraphNode]\n  wires : Array[Wire]\n}	Infinite canvas node-graph editor with cycle rejection and box selection.
+DECL	pub fn NodeEditor::box_select(Self, @emath.Rect) -> Int32	Select all nodes intersecting `world_box`.
+DECL	pub fn NodeEditor::connect(Self, String, String, String, String) -> Bool	Connect two pins if doing so does not introduce a cycle.
+DECL	pub fn NodeEditor::drag_selected(Self, @emath.Vec2) -> Unit	Translate all currently selected nodes by `delta` in world space.
+DECL	pub fn NodeEditor::new() -> Self	Create an empty `NodeEditor`.
+DECL	pub fn NodeEditor::would_create_cycle(Self, String, String) -> Bool	Check whether adding an edge `from -> to` would introduce a cycle.
+DECL	pub struct OrbitCamera {\n  mut yaw : Double\n  mut pitch : Double\n  mut distance : Double\n  mut target : (Double, Double, Double)\n}	Interactive 3D orbit/pan/zoom camera slot emitting `@spec.Pass3D`.
+DECL	pub fn OrbitCamera::eye(Self) -> (Double, Double, Double)	Compute the eye position in world space.
+DECL	pub fn OrbitCamera::new() -> Self	Create a default `OrbitCamera`.
+DECL	pub fn OrbitCamera::orbit(Self, Double, Double) -> Unit	Orbit the camera with pitch clamped inside `[-1.5, 1.5]`.
+DECL	pub fn OrbitCamera::set_target(Self, (Double, Double, Double)) -> Unit	Update the orbit camera look-at target.
+DECL	pub fn OrbitCamera::to_pass3d(Self, @emath.Rect, scene_id? : String) -> @spec.Pass3D	Emit a `@spec.Pass3D` viewport descriptor for the given screen rectangle.
+DECL	pub fn OrbitCamera::zoom(Self, Double) -> Unit	Zoom camera distance clamped inside `[0.5, 200.0]`.
+DECL	pub(all) struct Pin {\n  id : String\n  dir : PinDir\n  type_tag : String\n}	Typed port pin on a graph node.
+DECL	pub(all) enum PinDir {\n  In\n  Out\n}	Pin direction on a graph node.
+DECL	pub(all) enum SplitAxis {\n  Horizontal\n  Vertical\n}	Axis along which a `DockNode::Split` divides its area.
+DECL	pub(all) struct Wire {\n  from_node : String\n  from_pin : String\n  to_node : String\n  to_pin : String\n}	Directed wire connecting an output pin to an input pin.

@@ -1,0 +1,112 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonegui/style"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonegui/paint",
+  "moonbitstack/moonrgba",
+}
+
+// Values
+pub fn contrast_ratio(@paint.Color, @paint.Color) -> Double
+
+pub let ease_in_out : BezierSpec
+
+pub let ease_out : BezierSpec
+
+pub fn from_rgba(@moonrgba.Color) -> @paint.Color
+
+pub fn lerp_color(@paint.Color, @paint.Color, Double, reduced_motion? : Bool) -> @paint.Color
+
+pub fn meets_aa(@paint.Color, @paint.Color, large_text? : Bool) -> Bool
+
+pub fn merge_layer(StyleLayer, StyleLayer) -> StyleLayer
+
+pub fn merge_three(StyleLayer, StyleLayer, StyleLayer) -> StyleLayer
+
+pub fn oklch_to_color(Double, Double, Double, a? : Int32) -> @paint.Color
+
+pub fn relative_luminance(@paint.Color) -> Double
+
+pub fn resolve_theme(ThemeMode, system_dark? : Bool, local_hour? : Int32) -> ThemeKind
+
+pub fn to_rgba(@paint.Color) -> @moonrgba.Color
+
+pub fn tokens_for(ThemeKind) -> ThemeTokens
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BezierSpec {
+  x1 : Double
+  y1 : Double
+  x2 : Double
+  y2 : Double
+}
+pub fn BezierSpec::evaluate(Self, Double, reduced_motion? : Bool) -> Double
+
+pub struct MotionValue {
+  mut value : Double
+  mut velocity : Double
+  mut target : Double
+  spring : SpringSpec
+}
+pub fn MotionValue::new(Double, spring? : SpringSpec) -> Self
+pub fn MotionValue::set_target(Self, Double) -> Unit
+pub fn MotionValue::step(Self, Double, reduced_motion? : Bool) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SpringSpec {
+  stiffness : Double
+  damping : Double
+  mass : Double
+}
+pub fn SpringSpec::bouncy(stiffness? : Double, ratio? : Double) -> Self
+pub fn SpringSpec::critical(stiffness? : Double, mass? : Double) -> Self
+pub fn SpringSpec::gentle(stiffness? : Double) -> Self
+pub fn SpringSpec::sample(Self, Double, Double, Double, v0? : Double, reduced_motion? : Bool) -> (Double, Double)
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StyleLayer {
+  font_size : Double?
+  spacing_x : Double?
+  spacing_y : Double?
+  corner : Double?
+  accent : @paint.Color?
+  reduced_motion : Bool?
+}
+pub fn StyleLayer::empty() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ThemeKind {
+  Light
+  Dark
+  HighContrast
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ThemeMode {
+  System
+  Light
+  Dark
+  Scheduled
+  HighContrast
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ThemeTokens {
+  kind : ThemeKind
+  text : @paint.Color
+  weak_text : @paint.Color
+  background : @paint.Color
+  surface : @paint.Color
+  hovered : @paint.Color
+  active : @paint.Color
+  accent : @paint.Color
+  border : @paint.Color
+}
+
+// Type aliases
+
+// Traits

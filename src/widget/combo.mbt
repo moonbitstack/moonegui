@@ -129,3 +129,19 @@ pub fn combo(
   }
   (out, is_open, response)
 }
+
+///|
+/// Filter combo items by ASCII/case-insensitive substring query.
+pub fn filter_combo_items(
+  items : Array[String],
+  query : String,
+) -> Array[(Int32, String)] {
+  let out : Array[(Int32, String)] = []
+  let needle = query.to_lower()
+  for i, item in items {
+    if needle.is_empty() || item.to_lower().contains(needle) {
+      out.push((i, item))
+    }
+  }
+  out
+}

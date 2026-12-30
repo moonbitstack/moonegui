@@ -1,0 +1,128 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonegui/workspace"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonegui/emath",
+  "moonbitstack/moonsurf/spec",
+}
+
+// Values
+pub fn bezier_wire(@emath.Vec2, @emath.Vec2) -> (@emath.Vec2, @emath.Vec2, @emath.Vec2, @emath.Vec2)
+
+pub fn clamp_ratio(Double) -> Double
+
+pub fn node_from_json(@json.Json) -> DockNode?
+
+pub fn node_to_json(DockNode) -> @json.Json
+
+pub fn split_node(DockNode, String, String, String, DropZone, ratio? : Double) -> DockNode
+
+// Errors
+
+// Types and methods
+pub struct DockArea {
+  mut root : DockNode
+  floating : Array[FloatingPane]
+}
+pub fn DockArea::from_json_str(String) -> Self?
+pub fn DockArea::layout_rects(Self, @emath.Rect) -> Array[(String, @emath.Rect)]
+pub fn DockArea::new(Array[String], active? : Int32) -> Self
+pub fn DockArea::set_root(Self, DockNode) -> Unit
+pub fn DockArea::tear_off(Self, String, @emath.Rect) -> Unit
+pub fn DockArea::to_json_str(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DockNode {
+  Tabs(id~ : String, tabs~ : Array[String], active~ : Int32)
+  Split(axis~ : SplitAxis, ratio~ : Double, first~ : DockNode, second~ : DockNode)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DropZone {
+  Center
+  Left
+  Right
+  Top
+  Bottom
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FloatingPane {
+  tab : String
+  rect : @emath.Rect
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GraphNode {
+  id : String
+  title : String
+  mut rect : @emath.Rect
+  pins : Array[Pin]
+  mut selected : Bool
+}
+
+pub struct NodeCamera {
+  mut offset : @emath.Vec2
+  mut zoom : Double
+}
+pub fn NodeCamera::new() -> Self
+pub fn NodeCamera::screen_to_world(Self, @emath.Vec2) -> @emath.Vec2
+pub fn NodeCamera::world_to_screen(Self, @emath.Vec2) -> @emath.Vec2
+pub fn NodeCamera::zoom_at(Self, @emath.Vec2, Double) -> Unit
+
+pub struct NodeEditor {
+  camera : NodeCamera
+  nodes : Array[GraphNode]
+  wires : Array[Wire]
+}
+pub fn NodeEditor::box_select(Self, @emath.Rect) -> Int32
+pub fn NodeEditor::connect(Self, String, String, String, String) -> Bool
+pub fn NodeEditor::drag_selected(Self, @emath.Vec2) -> Unit
+pub fn NodeEditor::new() -> Self
+pub fn NodeEditor::would_create_cycle(Self, String, String) -> Bool
+
+pub struct OrbitCamera {
+  mut yaw : Double
+  mut pitch : Double
+  mut distance : Double
+  mut target : (Double, Double, Double)
+}
+pub fn OrbitCamera::eye(Self) -> (Double, Double, Double)
+pub fn OrbitCamera::new() -> Self
+pub fn OrbitCamera::orbit(Self, Double, Double) -> Unit
+pub fn OrbitCamera::set_target(Self, (Double, Double, Double)) -> Unit
+pub fn OrbitCamera::to_pass3d(Self, @emath.Rect, scene_id? : String) -> @spec.Pass3D
+pub fn OrbitCamera::zoom(Self, Double) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Pin {
+  id : String
+  dir : PinDir
+  type_tag : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PinDir {
+  In
+  Out
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SplitAxis {
+  Horizontal
+  Vertical
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Wire {
+  from_node : String
+  from_pin : String
+  to_node : String
+  to_pin : String
+}
+
+// Type aliases
+
+// Traits

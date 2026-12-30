@@ -105,3 +105,46 @@ pub fn scroll_area(
   }
   (out, response)
 }
+
+///|
+/// Clamp a 2D scroll offset inside `[0, max(0, content - viewport)]` on both axes.
+pub fn clamp_scroll_xy(
+  offset : @emath.Vec2,
+  viewport : @emath.Vec2,
+  content : @emath.Vec2,
+) -> @emath.Vec2 {
+  let max_x = most(0.0, content.x - viewport.x)
+  let max_y = most(0.0, content.y - viewport.y)
+  {
+    x: @emath.clamp(offset.x, 0.0, max_x),
+    y: @emath.clamp(offset.y, 0.0, max_y),
+  }
+}
+
+///|
+/// Compute custom scrollbar thumb rectangle `(pos, len)` along a track of `track_len`.
+pub fn scroll_thumb(
+  offset : Double,
+  viewport_len : Double,
+  content_len : Double,
+  track_len : Double,
+  min_thumb~ : Double = 24.0,
+) -> (Double, Double) {
+  if content_len <= viewport_len || content_len <= 0.0 || track_len <= 0.0 {
+    return (0.0, track_len)
+  }
+  let raw_thumb = track_len * viewport_len / content_len
+  let thumb = if raw_thumb < min_thumb {
+    if min_thumb > track_len {
+      track_len
+    } else {
+      min_thumb
+    }
+  } else {
+    raw_thumb
+  }
+  let room = content_len - viewport_len
+  let travel = track_len - thumb
+  let ratio = @emath.clamp(offset / room, 0.0, 1.0)
+  (travel * ratio, thumb)
+}

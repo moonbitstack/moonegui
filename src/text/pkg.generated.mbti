@@ -10,6 +10,10 @@ import {
 }
 
 // Values
+pub fn bidi_selection_rect(Int32, Int32, Int32, @emath.Vec2, Double, Double, is_rtl? : Bool) -> @emath.Rect
+
+pub let default_shaping : ShapingOptions
+
 pub fn elide(&@back.Backend, String, @paint.FontId, Double, tail? : String) -> String
 
 pub fn index_at(&@back.Backend, String, @paint.FontId, Double) -> Int32
@@ -24,9 +28,13 @@ pub fn next_index(String, Int32) -> Int32
 
 pub let no_wrap : Double
 
+pub fn optical_center_y(Double, Double, Double, Double) -> Double
+
 pub fn prev_index(String, Int32) -> Int32
 
 pub fn remove(String, Int32, Int32) -> String
+
+pub fn wrap_anywhere(String, Double, &Measurer, Int32) -> Array[String]
 
 pub fn x_at(&@back.Backend, String, @paint.FontId, Int32) -> Double
 
@@ -41,11 +49,23 @@ pub fn FontMeasurer::measure(Self, String, Int32) -> @emath.Vec2
 pub fn FontMeasurer::new(@moonfont.Face) -> Self
 pub impl Measurer for FontMeasurer
 
+pub struct KeywordHighlighter {
+  keywords : Array[String]
+}
+pub fn KeywordHighlighter::new(Array[String]) -> Self
+pub impl Highlighter for KeywordHighlighter
+
 pub struct PlainHighlighter {
   marker : Unit
 }
 pub fn PlainHighlighter::new() -> Self
 pub impl Highlighter for PlainHighlighter
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShapingOptions {
+  contextual_ligatures : Bool
+  overflow_wrap_anywhere : Bool
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Span {

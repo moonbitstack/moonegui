@@ -2,10 +2,12 @@
 package "moonbitstack/moonegui/widget"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonegui/ctx",
   "moonbitstack/moonegui/emath",
   "moonbitstack/moonegui/hit",
   "moonbitstack/moonegui/paint",
+  "moonbitstack/moonegui/text",
 }
 
 // Values
@@ -25,6 +27,12 @@ pub fn checkbox(@ctx.Ui, String, Bool) -> (Bool, @hit.Response)
 
 pub fn choice_size(@ctx.Ui, String) -> @emath.Vec2
 
+pub fn clamp_scroll_xy(@emath.Vec2, @emath.Vec2, @emath.Vec2) -> @emath.Vec2
+
+pub fn color_to_hex(@paint.Color) -> String
+
+pub fn color_to_oklch(@paint.Color) -> Oklch
+
 pub fn coloured_rule(@ctx.Ui, @paint.Color) -> @hit.Response
 
 pub fn combo(@ctx.Ui, Array[String], Int32, Bool, width? : Double, salt? : String) -> (Int32, Bool, @hit.Response)
@@ -35,6 +43,8 @@ pub fn control_height(@ctx.Ui) -> Double
 
 pub fn control_size(@ctx.Ui, @emath.Vec2) -> @emath.Vec2
 
+pub fn days_in_month(Int32, Int32) -> Int32
+
 pub fn drag_value(@ctx.Ui, Double, low? : Double, high? : Double, speed? : Double, width? : Double, digits? : Int32, salt? : String) -> (Double, @hit.Response)
 
 pub fn drag_value_size(@ctx.Ui, Double) -> @emath.Vec2
@@ -42,6 +52,10 @@ pub fn drag_value_size(@ctx.Ui, Double) -> @emath.Vec2
 pub fn edit(@ctx.Ui, String, hint? : String, width? : Double, salt? : String) -> (String, @hit.Response)
 
 pub fn edit_size(@ctx.Ui, Double) -> @emath.Vec2
+
+pub fn filter_combo_items(Array[String], String) -> Array[(Int32, String)]
+
+pub fn fuzzy_match(String, String) -> (Int32, Array[Int32])?
 
 pub fn group(@ctx.Ui, String, Bool, (@ctx.Ui) -> Unit, salt? : String) -> (Bool, @hit.Response)
 
@@ -55,11 +69,15 @@ pub fn hyperlink(@ctx.Ui, String, salt? : String) -> @hit.Response
 
 pub fn hyperlink_size(@ctx.Ui, String) -> @emath.Vec2
 
+pub fn is_leap_year(Int32) -> Bool
+
 pub fn label(@ctx.Ui, String, color? : @paint.Color, wrap? : Bool, sense? : @hit.Sense) -> @hit.Response
 
 pub fn list(@ctx.Ui, Array[String], Int32, height? : Double, salt? : String) -> (Int32, @hit.Response)
 
 pub fn list_size(@ctx.Ui, Array[String], height? : Double) -> @emath.Vec2
+
+pub fn oklch_to_color(Oklch) -> @paint.Color
 
 pub fn progress(@ctx.Ui, Double, width? : Double, label? : String) -> @hit.Response
 
@@ -74,6 +92,8 @@ pub fn row_height(@ctx.Ui) -> Double
 pub fn scroll_area(@ctx.Ui, Double, Double, Double, (@ctx.Ui) -> Unit, salt? : String) -> (Double, @hit.Response)
 
 pub fn scroll_bar_width() -> Double
+
+pub fn scroll_thumb(Double, Double, Double, Double, min_thumb? : Double) -> (Double, Double)
 
 pub fn separator(@ctx.Ui) -> @hit.Response
 
@@ -109,12 +129,300 @@ pub fn text_size(@ctx.Ui, String) -> @emath.Vec2
 
 pub fn text_size_in(@ctx.Ui, String, @paint.FontId) -> @emath.Vec2
 
+pub fn trap_tab_next(Int32, Int32, shift? : Bool) -> Int32
+
 pub fn weak(@ctx.Ui, String) -> @hit.Response
 
 // Errors
 
 // Types and methods
+pub struct ArrayGridSource {
+  headers : Array[String]
+  rows : Array[Array[String]]
+}
+pub fn ArrayGridSource::new(Array[String], Array[Array[String]]) -> Self
+pub impl GridSource for ArrayGridSource
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CalendarDate {
+  year : Int32
+  month : Int32
+  day : Int32
+}
+
+pub struct CodeEditor {
+  mut text : String
+  line_starts : Array[Int32]
+  cursors : Array[Int32]
+  undo_stack : Array[String]
+  redo_stack : Array[String]
+  folds : Array[FoldRange]
+  mut preedit : ImePreedit?
+  mut char_width : Double
+  mut line_height : Double
+}
+pub fn CodeEditor::add_cursor(Self, Int32) -> Unit
+pub fn CodeEditor::highlight(Self, &@text.Highlighter) -> Array[@text.Span]
+pub fn CodeEditor::ime_cursor_rect(Self, @emath.Vec2) -> @emath.Rect
+pub fn CodeEditor::insert_all(Self, String) -> Unit
+pub fn CodeEditor::line_count(Self) -> Int32
+pub fn CodeEditor::match_bracket(Self, Int32) -> Int32?
+pub fn CodeEditor::new(String, char_width? : Double, line_height? : Double) -> Self
+pub fn CodeEditor::offset_to_pos(Self, Int32) -> CursorPos
+pub fn CodeEditor::redo(Self) -> Bool
+pub fn CodeEditor::reindex(Self) -> Unit
+pub fn CodeEditor::set_metrics(Self, Double, Double) -> Unit
+pub fn CodeEditor::set_preedit(Self, ImePreedit?) -> Unit
+pub fn CodeEditor::undo(Self) -> Bool
+
+pub struct ColorPicker {
+  mut oklch : Oklch
+}
+pub fn ColorPicker::color(Self) -> @paint.Color
+pub fn ColorPicker::contrast_against(Self, @paint.Color) -> Double
+pub fn ColorPicker::new(Oklch) -> Self
+pub fn ColorPicker::set_lightness(Self, Double) -> Unit
+
+pub struct CommandPalette {
+  items : Array[PaletteItem]
+  mut query : String
+  mut selected : Int32
+  mut open : Bool
+}
+pub fn CommandPalette::filter(Self, String) -> Array[PaletteMatch]
+pub fn CommandPalette::new(Array[PaletteItem], open? : Bool) -> Self
+pub fn CommandPalette::select_next(Self, Int32) -> Int32
+pub fn CommandPalette::select_prev(Self, Int32) -> Int32
+pub fn CommandPalette::set_open(Self, Bool) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CursorPos {
+  line : Int32
+  col : Int32
+}
+
+pub struct DatePicker {
+  mut view_year : Int32
+  mut view_month : Int32
+  mut selected : CalendarDate
+  mut utc_seconds : Int64
+  mut tz : TzOption
+}
+pub fn DatePicker::local_seconds(Self) -> Int64
+pub fn DatePicker::month_days(Self) -> Array[Int32]
+pub fn DatePicker::new(CalendarDate, Int64, tz? : TzOption) -> Self
+pub fn DatePicker::select(Self, CalendarDate, Int64) -> Unit
+pub fn DatePicker::set_timezone(Self, TzOption) -> Unit
+pub fn DatePicker::shift_month(Self, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FoldRange {
+  start_line : Int32
+  end_line : Int32
+}
+
+pub struct GridState {
+  row_height : Double
+  col_widths : Array[Double]
+  col_order : Array[Int32]
+  mut frozen_left : Int32
+  mut frozen_right : Int32
+  sorts : Array[SortSpec]
+  mut scroll_y : Double
+  mut selected_row : Int32?
+  mut selected_col : Int32?
+  mut range_end : (Int32, Int32)?
+  mut editing : (Int32, Int32, String)?
+}
+pub fn GridState::begin_edit(Self, Int32, Int32, String) -> Unit
+pub fn GridState::commit_edit(Self) -> (Int32, Int32, String)?
+pub fn GridState::new(Int32, row_height? : Double, col_width? : Double) -> Self
+pub fn GridState::reorder_col(Self, Int32, Int32) -> Unit
+pub fn GridState::resize_col(Self, Int32, Double, min_w? : Double) -> Unit
+pub fn GridState::select_cell(Self, Int32, Int32, range_end? : (Int32, Int32)) -> Unit
+pub fn GridState::set_frozen(Self, Int32, Int32) -> Unit
+pub fn GridState::set_scroll_y(Self, Double) -> Unit
+pub fn GridState::toggle_sort(Self, Int32, multi? : Bool) -> Unit
+pub fn GridState::visible_rows(Self, Int32, Double, overscan? : Int32) -> VisibleWindow
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hsv {
+  h : Double
+  s : Double
+  v : Double
+  a : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ImePreedit {
+  text : String
+  cursor_offset : Int32
+}
+
+pub struct MenuState {
+  items : Array[String]
+  mut active : Int32
+  mut open : Bool
+}
+pub fn MenuState::jump_char(Self, Char) -> Int32?
+pub fn MenuState::new(Array[String], open? : Bool) -> Self
+pub fn MenuState::next(Self) -> Int32
+pub fn MenuState::prev(Self) -> Int32
+pub fn MenuState::set_open(Self, Bool) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Oklch {
+  l : Double
+  c : Double
+  h : Double
+  a : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OverlayEntry {
+  key : String
+  kind : OverlayKind
+  rect : @emath.Rect
+  mut open : Bool
+  trap_focus : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OverlayKind {
+  Modal
+  Popover
+  Tooltip
+  ContextMenu
+  MenuBar
+}
+
+pub struct OverlayStack {
+  entries : Array[OverlayEntry]
+}
+pub fn OverlayStack::dismiss_outside(Self, @emath.Vec2) -> Int32
+pub fn OverlayStack::dismiss_top(Self) -> Bool
+pub fn OverlayStack::has_focus_trap(Self) -> Bool
+pub fn OverlayStack::new() -> Self
+pub fn OverlayStack::push_anchored(Self, String, OverlayKind, @emath.Rect, @emath.Vec2, @emath.Rect, placement? : @hit.Placement12, offset? : Double) -> @emath.Rect
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PaletteItem {
+  id : String
+  label : String
+  shortcut : String?
+  mru_rank : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PaletteMatch {
+  item : PaletteItem
+  score : Int32
+  indices : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SortDir {
+  Asc
+  Desc
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SortSpec {
+  col : Int32
+  dir : SortDir
+}
+
+pub struct SplitState {
+  mut ratio : Double
+  default_ratio : Double
+  vertical : Bool
+}
+pub fn SplitState::drag(Self, Double, Double) -> Double
+pub fn SplitState::new(default_ratio? : Double, vertical? : Bool) -> Self
+pub fn SplitState::rects(Self, @emath.Rect, bar? : Double) -> (@emath.Rect, @emath.Rect, @emath.Rect)
+pub fn SplitState::reset(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ToastCorner {
+  TopLeft
+  TopRight
+  BottomLeft
+  BottomRight
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ToastItem {
+  id : Int32
+  message : String
+  tone : ToastTone
+  mut remaining : Double
+  mut hovered : Bool
+}
+
+pub struct ToastQueue {
+  corner : ToastCorner
+  items : Array[ToastItem]
+  mut next_id : Int32
+  max_visible : Int32
+}
+pub fn ToastQueue::announcements(Self) -> Array[String]
+pub fn ToastQueue::new(corner? : ToastCorner, max_visible? : Int32) -> Self
+pub fn ToastQueue::push(Self, String, tone? : ToastTone, duration? : Double) -> Int32
+pub fn ToastQueue::set_hovered(Self, Int32, Bool) -> Unit
+pub fn ToastQueue::tick(Self, Double) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ToastTone {
+  Info
+  Success
+  Warn
+  Error
+}
+
+pub struct TreeNode {
+  id : String
+  label : String
+  children : Array[TreeNode]
+}
+pub fn TreeNode::new(String, String, children? : Array[Self]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TreeRow {
+  id : String
+  label : String
+  depth : Int32
+  has_children : Bool
+  expanded : Bool
+}
+
+pub struct TreeView {
+  roots : Array[TreeNode]
+  expanded : Map[String, Bool]
+  mut selected : String?
+}
+pub fn TreeView::new(Array[TreeNode]) -> Self
+pub fn TreeView::select(Self, String?) -> Unit
+pub fn TreeView::toggle(Self, String) -> Bool
+pub fn TreeView::visible_rows(Self) -> Array[TreeRow]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TzOption {
+  name : String
+  offset_minutes : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VisibleWindow {
+  start_row : Int32
+  end_row : Int32
+}
 
 // Type aliases
 
 // Traits
+pub(open) trait GridSource {
+  fn row_count(Self) -> Int32
+  fn col_count(Self) -> Int32
+  fn col_title(Self, Int32) -> String
+  fn cell(Self, Int32, Int32) -> String
+}

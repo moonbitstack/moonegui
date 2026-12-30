@@ -49,6 +49,21 @@ pub fn State::equal(Self, Self) -> Bool
 pub fn State::not_equal(Self, Self) -> Bool
 pub fn State::to_repr(Self) -> @debug.Repr
 
+pub struct UndoRing[T] {
+  items : Array[T]
+  limit : Int32
+  mut cursor : Int32
+}
+pub fn[T] UndoRing::can_redo(Self[T]) -> Bool
+pub fn[T] UndoRing::can_undo(Self[T]) -> Bool
+pub fn[T] UndoRing::clear(Self[T]) -> Unit
+pub fn[T] UndoRing::current(Self[T]) -> T?
+pub fn[T] UndoRing::len(Self[T]) -> Int32
+pub fn[T] UndoRing::new(limit? : Int32) -> Self[T]
+pub fn[T] UndoRing::push(Self[T], T) -> Unit
+pub fn[T] UndoRing::redo(Self[T]) -> T?
+pub fn[T] UndoRing::undo(Self[T]) -> T?
+
 // Type aliases
 
 // Traits

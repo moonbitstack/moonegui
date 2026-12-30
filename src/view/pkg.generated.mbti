@@ -14,6 +14,8 @@ pub fn accent_button(String, Tag) -> View
 
 pub fn badge(String, tone? : @ctx.Tone) -> View
 
+pub fn build_a11y_tree(View) -> A11yNode
+
 pub fn button(String, Tag) -> View
 
 pub fn caption(String) -> View
@@ -33,6 +35,8 @@ pub fn edit(String, Tag, hint? : String, width? : Double) -> View
 pub fn empty() -> View
 
 pub fn from_html(String, base_tag? : Int32) -> View
+
+pub fn from_markdown(String, base_tag? : Int32) -> View
 
 pub fn grid(Int32, Array[View]) -> View
 
@@ -57,6 +61,8 @@ pub fn progress(Double, width? : Double, label? : String) -> View
 pub fn quiet_button(String, Tag) -> View
 
 pub fn radio(String, Tag, Bool) -> View
+
+pub fn route_event(Array[Tag], (Tag, EventPhase) -> Bool) -> Array[RouteStep]
 
 pub fn row(Array[View]) -> View
 
@@ -92,6 +98,14 @@ pub fn weak_text(String) -> View
 
 // Types and methods
 #derive(Eq, @debug.Debug)
+pub(all) struct A11yNode {
+  role : String
+  label : String
+  tag : Tag?
+  children : Array[A11yNode]
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum ButtonKind {
   Normal
   Accent
@@ -106,6 +120,13 @@ pub(all) enum Event {
   Moved(tag~ : Tag, value~ : Double)
   Chosen(tag~ : Tag, at~ : Int32)
   Opened(tag~ : Tag, open~ : Bool)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EventPhase {
+  Capture
+  Target
+  Bubble
 }
 
 pub struct Interp {
@@ -126,7 +147,27 @@ pub fn Interp::show(Self, @ctx.Ui, Array[View]) -> Unit
 pub fn Interp::show_at(Self, @ctx.Ui, @emath.Rect, Array[View]) -> Unit
 pub fn Interp::with_seed(String) -> Self
 
+#derive(Eq, @debug.Debug)
+pub(all) struct KeyBinding {
+  scope : String
+  chord : String
+  command : String
+}
+
+pub struct KeyMap {
+  bindings : Array[KeyBinding]
+}
+pub fn KeyMap::bind(Self, String, String, String) -> Unit
+pub fn KeyMap::new() -> Self
+pub fn KeyMap::resolve(Self, String, String) -> String?
+
 type Memo
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RouteStep {
+  node : Tag
+  phase : EventPhase
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Tag(Int32)
