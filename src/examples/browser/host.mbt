@@ -439,7 +439,7 @@ pub impl @back.Backend for Meter with fn fill_text(_self, _at, _text, _font, _c)
 fn paint_fill(fill : @spec.Fill) -> (@paint.Color, Bool) {
   match fill {
     @spec.Solid(c) => (@surf.rgba_to_color(c), true)
-    @spec.LinearGradient(stops~, ..) =>
+    @spec.LinearGradient(stops~, ..) | @spec.RadialGradient(stops~, ..) =>
       if stops.length() > 0 {
         (@surf.rgba_to_color(stops[0].color), true)
       } else {

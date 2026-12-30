@@ -21,9 +21,19 @@ pub let inert : Sense
 
 pub fn interact(WidgetRect, @id.Id, @id.Id, @id.Id, @id.Id, @input.State) -> Response
 
+pub fn place_overlay(@emath.Rect, @emath.Vec2, @emath.Rect, placement? : Placement, offset? : Double) -> @emath.Rect
+
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Placement {
+  Top
+  Bottom
+  Left
+  Right
+}
+
 pub struct Rects {
   items : Array[WidgetRect]
   by_id : Map[@id.Id, WidgetRect]

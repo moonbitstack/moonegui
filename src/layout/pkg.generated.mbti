@@ -19,7 +19,15 @@ pub let left_to_right : Layout
 
 pub let open_bounds : @emath.Vec2
 
+pub fn resolve_tracks(Array[Track], Double, Double) -> Array[Double]
+
+pub fn responsive_cols(Double, Int32, Double) -> Int32
+
 pub let row_flow : Flow
+
+pub fn solve_flex(FlexSpec, Double, Double, Array[FlexItem], origin_x? : Double, origin_y? : Double) -> Array[@emath.Rect]
+
+pub fn solve_grid(GridSpec, Double, Array[GridItem], origin_x? : Double, origin_y? : Double) -> Array[@emath.Rect]
 
 pub let top_down : Layout
 
@@ -40,6 +48,8 @@ pub fn Bounds::at_most(@emath.Vec2) -> Self
 pub fn Bounds::hold(Self, @emath.Vec2) -> @emath.Vec2
 pub fn Bounds::new(min? : @emath.Vec2, max? : @emath.Vec2) -> Self
 
+type CacheEntry
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Dir {
   LeftToRight
@@ -51,6 +61,62 @@ pub fn Dir::equal(Self, Self) -> Bool
 pub fn Dir::is_horizontal(Self) -> Bool
 pub fn Dir::not_equal(Self, Self) -> Bool
 pub fn Dir::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FlexAlign {
+  Start
+  Center
+  End
+  Stretch
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FlexDir {
+  Row
+  RowReverse
+  Col
+  ColReverse
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FlexItem {
+  basis : Double
+  grow : Double
+  shrink : Double
+  min_main : Double
+  max_main : Double
+  cross : Double
+}
+pub fn FlexItem::new(Double, grow? : Double, shrink? : Double, min_main? : Double, max_main? : Double, cross? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FlexJustify {
+  Start
+  Center
+  End
+  SpaceBetween
+  SpaceAround
+  SpaceEvenly
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FlexSpec {
+  dir : FlexDir
+  wrap : FlexWrap
+  justify : FlexJustify
+  align : FlexAlign
+  gap : Double
+  cross_gap : Double
+  padding : Double
+}
+pub fn FlexSpec::new(dir? : FlexDir, wrap? : FlexWrap, justify? : FlexJustify, align? : FlexAlign, gap? : Double, cross_gap? : Double, padding? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FlexWrap {
+  NoWrap
+  Wrap
+  WrapReverse
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Flow {
@@ -69,6 +135,25 @@ pub fn Flow::with_padding(Self, Double) -> Self
 pub fn Flow::with_stretch(Self, Bool) -> Self
 
 #derive(Eq, @debug.Debug)
+pub(all) struct GridItem {
+  col : Int32
+  row : Int32
+  col_span : Int32
+  row_span : Int32
+  height : Double
+}
+pub fn GridItem::new(Int32, Int32, col_span? : Int32, row_span? : Int32, height? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct GridSpec {
+  cols : Array[Track]
+  col_gap : Double
+  row_gap : Double
+  padding : Double
+}
+pub fn GridSpec::new(Array[Track], col_gap? : Double, row_gap? : Double, padding? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Justify {
   Start
   Center
@@ -85,6 +170,20 @@ pub(all) struct Layout {
 pub fn Layout::equal(Self, Self) -> Bool
 pub fn Layout::not_equal(Self, Self) -> Bool
 pub fn Layout::to_repr(Self) -> @debug.Repr
+
+pub struct LayoutCache {
+  entries : Map[Int64, CacheEntry]
+  mut hit_count : Int32
+  mut miss_count : Int32
+}
+pub fn LayoutCache::clear(Self) -> Unit
+pub fn LayoutCache::get(Self, Int64, Bounds, Int32) -> @emath.Rect?
+pub fn LayoutCache::hits(Self) -> Int32
+pub fn LayoutCache::invalidate(Self, Int64) -> Unit
+pub fn LayoutCache::misses(Self) -> Int32
+pub fn LayoutCache::new() -> Self
+pub fn LayoutCache::put(Self, Int64, Bounds, Int32, @emath.Rect) -> Unit
+pub fn LayoutCache::size(Self) -> Int32
 
 pub struct Placer {
   layout : Layout
@@ -106,6 +205,14 @@ pub struct Region {
   mut used : @emath.Rect
   max : @emath.Rect
   mut cursor : @emath.Vec2
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Track {
+  Px(Double)
+  Percent(Double)
+  Fr(Double)
+  MinMax(min~ : Double, fr~ : Double)
 }
 
 // Type aliases

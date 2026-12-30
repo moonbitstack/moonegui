@@ -3,8 +3,8 @@ D1	Every package,	每个包，
 D2	every name.	每个名字。
 P	Generated from each package's interface file and doc comments, in package groups. Public values, types, methods, traits and errors in one searchable index.	从每个包的接口文件与文档注释自动生成，按包分组。公开值、类型、方法、trait 与错误都汇总在同一份可搜索索引中。
 S	Packages	包	14	0
-S	API items	API 条目	516	1
-S	Version	版本	v0.6.3	0
+S	API items	API 条目	563	1
+S	Version	版本	v0.7.0	0
 C	GENERATED
 C	14 PACKAGES
 C	FILTERABLE
@@ -162,6 +162,8 @@ DECL	pub let drag : Sense	A widget that can be dragged.
 DECL	pub let hover : Sense	A widget that only wants to know when the pointer is over it.
 DECL	pub let inert : Sense	A widget the pointer passes straight through: a label, a rule, a background.
 DECL	pub fn interact(WidgetRect, @id.Id, @id.Id, @id.Id, @id.Id, @input.State) -> Response	Work out what happened to one widget. `over` is the widget the pointer is over, which comes from the frame before; `pressed_on` is the widget the button went down on, which is what decides whether a release counts as a click here or somewhere else.
+DECL	pub fn place_overlay(@emath.Rect, @emath.Vec2, @emath.Rect, placement? : Placement, offset? : Double) -> @emath.Rect	Place a floating popup (`popup_size`) next to `anchor` within `viewport`. Automatically flips to the opposite side when the preferred side would clip past the viewport boundary, and shifts along the cross axis so the overlay stays completely visible when `popup_size <= viewport.size()`.
+DECL	pub(all) enum Placement {\n  Top\n  Bottom\n  Left\n  Right\n}	Preferred side for positioning a floating overlay relative to its anchor.
 DECL	pub struct Rects {\n  items : Array[WidgetRect]\n  by_id : Map[@id.Id, WidgetRect]\n}	Every widget of one frame, in the order they were built.
 DECL	pub fn Rects::add(Self, WidgetRect) -> Unit	Record a widget.
 DECL	pub fn Rects::at(Self, @emath.Vec2) -> WidgetRect?	The widget under a point. Later wins over earlier and a higher layer wins over a lower one, because a widget built later is drawn on top of one built earlier. Widgets that notice nothing are skipped: a label does not swallow a click meant for the panel underneath it.
@@ -254,8 +256,18 @@ DECL	pub fn State::typed(Self) -> String	The text typed this frame.
 PKG	moonbitstack/moonegui/laws
 DECL	pub fn clamp_panel_width(Int32, Int32, Int32) -> Int32	
 DECL	pub fn clamp_scroll_offset(Int32, Int32) -> Int32	
+DECL	pub fn clamp_split_ratio_bp(Int32) -> Int32	
+DECL	pub fn dock_split_sum(Int32, Int32) -> Int32	
+DECL	pub fn flex_free_space_non_neg(Int32, Int32, Int32) -> Int32	
+DECL	pub fn flex_item_bounded(Int32, Int32, Int32) -> Int32	
+DECL	pub fn grid_track_non_neg(Int32, Int32) -> Int32	
+DECL	pub fn narrow_viewport_right_bound(Int32, Int32, Int32) -> Int32	
 DECL	pub fn non_neg_span(Int32, Int32) -> Int32	
+DECL	pub fn overlay_flip_in_bounds(Int32, Int32, Int32, Int32) -> Int32	
+DECL	pub fn overlay_shift_in_bounds(Int32, Int32, Int32) -> Int32	
+DECL	pub fn responsive_col_count(Int32, Int32) -> Int32	
 DECL	pub fn safe_dpi_percent(Int32) -> Int32	
+DECL	pub fn virtual_window_valid(Int32, Int32, Int32) -> Int32	
 PKG	moonbitstack/moonegui/layout
 DECL	pub let centred_row : Layout	A row whose widgets are centred on one another.
 DECL	pub fn child_room(@emath.Vec2, Bool, Double) -> @emath.Vec2	What is left for the next child of a flow, once this much has gone. A child is measured against what is left rather than against the whole line: a grid asks for all the room it is offered, and offering it the whole line would let the second child of a row push the row past the window.
@@ -263,7 +275,11 @@ DECL	pub let column_flow : Flow	Children stacked downwards.
 DECL	pub fn is_finite(@emath.Vec2) -> Bool	True when the room is wide enough to lay out against it.
 DECL	pub let left_to_right : Layout	Widgets in a row, aligned on their tops.
 DECL	pub let open_bounds : @emath.Vec2	A huge maximum: nothing is cut.
+DECL	pub fn resolve_tracks(Array[Track], Double, Double) -> Array[Double]	Resolve CSS Grid track definitions against `available` width and `gap`. Guarantees every returned track width is non-negative.
+DECL	pub fn responsive_cols(Double, Int32, Double) -> Int32	Collapse column count gracefully on narrow viewports (e.g. `390px` phones).
 DECL	pub let row_flow : Flow	Children side by side.
+DECL	pub fn solve_flex(FlexSpec, Double, Double, Array[FlexItem], origin_x? : Double, origin_y? : Double) -> Array[@emath.Rect]	Solve CSS Flexbox item rectangles inside `(origin_x, origin_y, width, height)`. Supports single-line and multi-line wrapping, two-pass `grow`/`shrink` distribution with `min_main`/`max_main` clamping, `SpaceAround`/`SpaceEvenly`, cross-axis `Stretch`, and row/column reversal.
+DECL	pub fn solve_grid(GridSpec, Double, Array[GridItem], origin_x? : Double, origin_y? : Double) -> Array[@emath.Rect]	Solve explicit CSS Grid item rectangles inside `width`.
 DECL	pub let top_down : Layout	Widgets stacked downwards, each as wide as it asks to be.
 DECL	pub let top_down_justified : Layout	Widgets stacked downwards, each stretched to the full width.
 DECL	pub let unbounded : Bounds	No bounds at all.
@@ -277,6 +293,14 @@ DECL	pub fn Dir::equal(Self, Self) -> Bool
 DECL	pub fn Dir::is_horizontal(Self) -> Bool	True when the direction runs along the horizontal axis.
 DECL	pub fn Dir::not_equal(Self, Self) -> Bool	
 DECL	pub fn Dir::to_repr(Self) -> @debug.Repr	
+DECL	pub(all) enum FlexAlign {\n  Start\n  Center\n  End\n  Stretch\n}	Cross-axis alignment of flex items within a line.
+DECL	pub(all) enum FlexDir {\n  Row\n  RowReverse\n  Col\n  ColReverse\n}	Main-axis direction for CSS Flexbox layout.
+DECL	pub(all) struct FlexItem {\n  basis : Double\n  grow : Double\n  shrink : Double\n  min_main : Double\n  max_main : Double\n  cross : Double\n}	One item participating in Flexbox solving.
+DECL	pub fn FlexItem::new(Double, grow? : Double, shrink? : Double, min_main? : Double, max_main? : Double, cross? : Double) -> Self	
+DECL	pub(all) enum FlexJustify {\n  Start\n  Center\n  End\n  SpaceBetween\n  SpaceAround\n  SpaceEvenly\n}	Main-axis distribution of flex items on a line.
+DECL	pub(all) struct FlexSpec {\n  dir : FlexDir\n  wrap : FlexWrap\n  justify : FlexJustify\n  align : FlexAlign\n  gap : Double\n  cross_gap : Double\n  padding : Double\n}	Container configuration for Flexbox solving.
+DECL	pub fn FlexSpec::new(dir? : FlexDir, wrap? : FlexWrap, justify? : FlexJustify, align? : FlexAlign, gap? : Double, cross_gap? : Double, padding? : Double) -> Self	
+DECL	pub(all) enum FlexWrap {\n  NoWrap\n  Wrap\n  WrapReverse\n}	Wrapping mode for CSS Flexbox layout.
 DECL	pub(all) struct Flow {\n  dir : Dir\n  gap : Double?\n  padding : Double\n  cross : @emath.Align\n  justify : Justify\n  stretch : Bool\n}	How a row, a column or a grid places its children. The gap is optional because the common answer is the style's own spacing: a tree whose rows leave the style's gap between their children sits on the same grid as the widgets around it without anyone writing the number twice.
 DECL	pub fn Flow::gap_of(Self, @emath.Vec2) -> Double	The gap this flow leaves, which is the style's when it has none of its own.
 DECL	pub fn Flow::with_cross(Self, @emath.Align) -> Self	The same flow with its children aligned differently across it.
@@ -284,11 +308,24 @@ DECL	pub fn Flow::with_gap(Self, Double) -> Self	The same flow with a gap of its
 DECL	pub fn Flow::with_justify(Self, Justify) -> Self	The same flow with its children placed differently along it.
 DECL	pub fn Flow::with_padding(Self, Double) -> Self	The same flow with room around its children.
 DECL	pub fn Flow::with_stretch(Self, Bool) -> Self	The same flow with its children stretched across it, or not.
+DECL	pub(all) struct GridItem {\n  col : Int32\n  row : Int32\n  col_span : Int32\n  row_span : Int32\n  height : Double\n}	One item placed inside a CSS Grid container.
+DECL	pub fn GridItem::new(Int32, Int32, col_span? : Int32, row_span? : Int32, height? : Double) -> Self	
+DECL	pub(all) struct GridSpec {\n  cols : Array[Track]\n  col_gap : Double\n  row_gap : Double\n  padding : Double\n}	Container configuration for CSS Grid solving.
+DECL	pub fn GridSpec::new(Array[Track], col_gap? : Double, row_gap? : Double, padding? : Double) -> Self	
 DECL	pub(all) enum Justify {\n  Start\n  Center\n  End\n  SpaceBetween\n}	Where the children of a row or a column sit when they do not fill it.
 DECL	pub(all) struct Layout {\n  dir : Dir\n  cross : @emath.Align\n  cross_justify : Bool\n}	How a region places what is put in it.
 DECL	pub fn Layout::equal(Self, Self) -> Bool	
 DECL	pub fn Layout::not_equal(Self, Self) -> Bool	
 DECL	pub fn Layout::to_repr(Self) -> @debug.Repr	
+DECL	pub struct LayoutCache {\n  entries : Map[Int64, CacheEntry]\n  mut hit_count : Int32\n  mut miss_count : Int32\n}	Incremental frame-to-frame layout cache avoiding redundant subtree passes.
+DECL	pub fn LayoutCache::clear(Self) -> Unit	
+DECL	pub fn LayoutCache::get(Self, Int64, Bounds, Int32) -> @emath.Rect?	
+DECL	pub fn LayoutCache::hits(Self) -> Int32	
+DECL	pub fn LayoutCache::invalidate(Self, Int64) -> Unit	
+DECL	pub fn LayoutCache::misses(Self) -> Int32	
+DECL	pub fn LayoutCache::new() -> Self	
+DECL	pub fn LayoutCache::put(Self, Int64, Bounds, Int32, @emath.Rect) -> Unit	
+DECL	pub fn LayoutCache::size(Self) -> Int32	
 DECL	pub struct Placer {\n  layout : Layout\n  region : Region\n  spacing : @emath.Vec2\n}	Hands out rectangles inside a region, in the layout's direction.
 DECL	pub fn Placer::advance(Self, @emath.Rect) -> Unit	Move the cursor past a rectangle that was placed by other means.
 DECL	pub fn Placer::allocate(Self, @emath.Vec2) -> @emath.Rect	Take a rectangle of this size, and move the cursor past it. The size asked for is what the widget wants; what it gets is that size aligned — or stretched, when the layout justifies — across the direction of flow. A widget that asks for more than is left still gets what it asked for: clipping is the caller's business, and a layout that silently shrank things would be harder to reason about than one that overflows visibly.
@@ -301,6 +338,7 @@ DECL	pub fn Placer::new(@emath.Rect, layout? : Layout, spacing? : @emath.Vec2) -
 DECL	pub fn Placer::spacing(Self) -> @emath.Vec2	The gap left between widgets.
 DECL	pub fn Placer::used(Self) -> @emath.Rect	Everything placed so far.
 DECL	pub struct Region {\n  mut used : @emath.Rect\n  max : @emath.Rect\n  mut cursor : @emath.Vec2\n}	Where a region has got to.
+DECL	pub(all) enum Track {\n  Px(Double)\n  Percent(Double)\n  Fr(Double)\n  MinMax(min~ : Double, fr~ : Double)\n}	Track sizing definition for CSS Grid layout.
 PKG	moonbitstack/moonegui/mem
 DECL	pub struct Memory {\n  data : Map[@id.Id, State]\n  used : Map[@id.Id, Bool]\n  mut focus : @id.Id\n  mut dragged : @id.Id\n  mut pressed_on : @id.Id\n}	Everything that survives a frame.
 DECL	pub fn Memory::blur(Self) -> Unit	Take focus away from whatever has it.
@@ -363,6 +401,7 @@ DECL	pub fn Galley::equal(Self, Self) -> Bool
 DECL	pub fn Galley::not_equal(Self, Self) -> Bool	
 DECL	pub fn Galley::to_repr(Self) -> @debug.Repr	
 DECL	pub struct Painter {\n  shapes : Array[Clipped]\n  clip : @emath.Rect\n}	Where shapes are collected. Clipping is decided here rather than by the backend: a shape completely outside its clip is dropped, one completely inside loses the clip altogether, and only a shape that straddles the edge carries one. A backend therefore never has to intersect anything, and a canvas — whose clip can only ever be made smaller — is not asked to widen one.
+DECL	pub fn Painter::accent_card(Self, @emath.Rect, Color, Color, stroke? : Stroke, corner? : Corner, bar_width? : Double, bar_inset? : Double) -> Unit	Draw a rounded card with an inset left accent capsule instead of a single-side border on a rounded rectangle.
 DECL	pub fn Painter::add(Self, Shape) -> Unit	Add a shape, clipping it away if it cannot be seen.
 DECL	pub fn Painter::circle(Self, @emath.Vec2, Double, fill? : Color, stroke? : Stroke) -> Unit	Draw a circle.
 DECL	pub fn Painter::clear(Self) -> Unit	Forget everything collected, which is what a new frame starts from.
@@ -427,6 +466,14 @@ DECL	pub struct FontMeasurer {\n  face : @moonfont.Face\n}	Portable text measure
 DECL	pub fn FontMeasurer::line_height(Self, Int32) -> Double	Compute the line height at `size_px` from `face.font_metrics()`.
 DECL	pub fn FontMeasurer::measure(Self, String, Int32) -> @emath.Vec2	Measure a string at `size_px` using `@moonfont.Face::measure`.
 DECL	pub fn FontMeasurer::new(@moonfont.Face) -> Self	
+DECL	pub impl Measurer for FontMeasurer	Open text measurement seam allowing callers to plug custom font engines.
+DECL	pub struct PlainHighlighter {\n  marker : Unit\n}	Default highlighter returning the entire input as a single `Plain` span.
+DECL	pub fn PlainHighlighter::new() -> Self	
+DECL	pub impl Highlighter for PlainHighlighter	Open syntax-highlighting seam for code editors and fenced Markdown blocks.
+DECL	pub(all) struct Span {\n  start : Int32\n  end : Int32\n  kind : SpanKind\n}	A highlighted UTF-16 code unit range `[start, end)`.
+DECL	pub(all) enum SpanKind {\n  Plain\n  Keyword\n  Ident\n  StringLit\n  NumberLit\n  Comment\n  Punct\n}	Semantic token category emitted by a pluggable `Highlighter`.
+DECL	pub(open) trait Highlighter {\n  fn highlight(Self, String) -> Array[Span]\n}	Open syntax-highlighting seam for code editors and fenced Markdown blocks.
+DECL	pub(open) trait Measurer {\n  fn measure_text(Self, String, Int32) -> @emath.Vec2\n  fn line_height(Self, Int32) -> Double\n}	Open text measurement seam allowing callers to plug custom font engines.
 PKG	moonbitstack/moonegui/view
 DECL	pub fn accent_button(String, Tag) -> View	The button a screen is about.
 DECL	pub fn badge(String, tone? : @ctx.Tone) -> View	A short word in a pill.

@@ -80,6 +80,32 @@ pub fn Painter::rect(
 }
 
 ///|
+/// Draw a rounded card with an inset left accent capsule instead of a
+/// single-side border on a rounded rectangle.
+pub fn Painter::accent_card(
+  self : Painter,
+  rect : @emath.Rect,
+  fill : Color,
+  accent : Color,
+  stroke~ : Stroke = no_stroke,
+  corner~ : Corner = Corner::same(6.0),
+  bar_width~ : Double = 3.0,
+  bar_inset~ : Double = 4.0,
+) -> Unit {
+  self.rect(rect, fill~, stroke~, corner~)
+  let inset = if bar_inset > 0.0 { bar_inset } else { 0.0 }
+  let w = if bar_width > 0.0 { bar_width } else { 0.0 }
+  let max_h = rect.height() - inset * 2.0
+  if w > 0.0 && max_h > 0.0 {
+    let bar = @emath.Rect::at(
+      { x: rect.min.x + inset, y: rect.min.y + inset, },
+      { x: w, y: max_h, },
+    )
+    self.rect(bar, fill=accent, corner=Corner::same(w * 0.5))
+  }
+}
+
+///|
 /// Draw a circle.
 pub fn Painter::circle(
   self : Painter,

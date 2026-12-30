@@ -306,8 +306,57 @@ pub fn from_moonsurf_event(ev : @spec.Event) -> @input.Event? {
           )
       }
     }
+    @spec.Event::KeyPhysical(key~, mods~, down~, repeat~, ..) =>
+      match to_input_key(key) {
+        Some(k) =>
+          if down {
+            Some(
+              @input.Event::KeyDown(key=k, mods=to_input_mods(mods), repeat~),
+            )
+          } else {
+            Some(@input.Event::KeyUp(key=k, mods=to_input_mods(mods)))
+          }
+        None =>
+          match key {
+            @spec.Key::Char(ch) if down && !mods.ctrl && !mods.alt =>
+              Some(@input.Event::Text(ch.to_string()))
+            _ => None
+          }
+      }
+    @spec.Event::PointerInput(kind~, x~, y~, button~, mods~, ..) => {
+      let at : @emath.Vec2 = { x, y, }
+      match kind {
+        @spec.PointerKind::Move => Some(@input.Event::PointerMoved(at))
+        @spec.PointerKind::Cancel => Some(@input.Event::PointerGone)
+        @spec.PointerKind::Down | @spec.PointerKind::Up => {
+          let btn = match button {
+            Some(@spec.PointerButton::Secondary) => @input.Btn::Secondary
+            Some(@spec.PointerButton::Middle) => @input.Btn::Middle
+            _ => @input.Btn::Primary
+          }
+          Some(
+            @input.Event::PointerButton(
+              at~,
+              btn~,
+              down=kind == @spec.PointerKind::Down,
+              mods=to_input_mods(mods),
+            ),
+          )
+        }
+      }
+    }
+    @spec.Event::Gesture(kind~, ..) =>
+      match kind {
+        @spec.GestureKind::Pan(dx~, dy~) =>
+          Some(@input.Event::Scroll({ x: dx, y: dy, }))
+        @spec.GestureKind::Pinch(..) | @spec.GestureKind::Rotate(..) => None
+      }
     @spec.Event::ImePreedit(..)
+    | @spec.Event::ImeEnabled
+    | @spec.Event::ImeDisabled
     | @spec.Event::FileDrop(..)
+    | @spec.Event::DragHover(..)
+    | @spec.Event::DragLeave
     | @spec.Event::Resize(_)
     | @spec.Event::ThemeChanged(_)
     | @spec.Event::CloseRequested

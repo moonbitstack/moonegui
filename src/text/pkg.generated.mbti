@@ -2,6 +2,7 @@
 package "moonbitstack/moonegui/text"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonegui/back",
   "moonbitstack/moonegui/emath",
   "moonbitstack/moonegui/paint",
@@ -38,7 +39,40 @@ pub struct FontMeasurer {
 pub fn FontMeasurer::line_height(Self, Int32) -> Double
 pub fn FontMeasurer::measure(Self, String, Int32) -> @emath.Vec2
 pub fn FontMeasurer::new(@moonfont.Face) -> Self
+pub impl Measurer for FontMeasurer
+
+pub struct PlainHighlighter {
+  marker : Unit
+}
+pub fn PlainHighlighter::new() -> Self
+pub impl Highlighter for PlainHighlighter
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Span {
+  start : Int32
+  end : Int32
+  kind : SpanKind
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SpanKind {
+  Plain
+  Keyword
+  Ident
+  StringLit
+  NumberLit
+  Comment
+  Punct
+}
 
 // Type aliases
 
 // Traits
+pub(open) trait Highlighter {
+  fn highlight(Self, String) -> Array[Span]
+}
+
+pub(open) trait Measurer {
+  fn measure_text(Self, String, Int32) -> @emath.Vec2
+  fn line_height(Self, Int32) -> Double
+}

@@ -91,6 +91,7 @@ pub struct Painter {
   shapes : Array[Clipped]
   clip : @emath.Rect
 }
+pub fn Painter::accent_card(Self, @emath.Rect, Color, Color, stroke? : Stroke, corner? : Corner, bar_width? : Double, bar_inset? : Double) -> Unit
 pub fn Painter::add(Self, Shape) -> Unit
 pub fn Painter::circle(Self, @emath.Vec2, Double, fill? : Color, stroke? : Stroke) -> Unit
 pub fn Painter::clear(Self) -> Unit
