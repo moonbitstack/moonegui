@@ -287,13 +287,15 @@ pub fn node_from_json(json : Json) -> DockNode? {
 ///|
 /// Serialize the root dock layout tree to a JSON string.
 pub fn DockArea::to_json_str(self : DockArea) -> String {
-  node_to_json(self.root).stringify()
+  @moonjson.dumps(node_to_json(self.root))
 }
 
 ///|
 /// Parse a dock layout JSON string back into a `DockArea`.
 pub fn DockArea::from_json_str(raw : String) -> DockArea? {
-  let json = @json.parse(raw) catch { _ => return None }
+  let json = @moonjson.loads(raw, flavor=@moonjson.strict) catch {
+    _ => return None
+  }
   match node_from_json(json) {
     Some(root) => Some({ root, floating: [], })
     None => None

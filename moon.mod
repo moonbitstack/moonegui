@@ -47,4 +47,5 @@ import {
   "moonbitstack/moonfont@0.4.0",
   "moonbitstack/moonxml@0.4.0",
   "moonbitstack/mooni18n@0.4.0",
+  "moonbitstack/moonjson@0.8.0",
 }

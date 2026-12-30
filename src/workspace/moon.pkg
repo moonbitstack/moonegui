@@ -1,7 +1,7 @@
 import {
-  "moonbitlang/core/json",
   "moonbitlang/core/math",
   "moonbitstack/moonegui/emath",
+  "moonbitstack/moonjson",
   "moonbitstack/moonmath",
   "moonbitstack/moonsurf/spec",
 }
